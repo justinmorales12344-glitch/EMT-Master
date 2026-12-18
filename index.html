@@ -1,12 +1,12 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Calculadora EMT Pro 3D</title>
-  <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#0b1120">
-  <style>
+&lt;!DOCTYPE html&gt;
+&lt;html lang="es"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+  &lt;title&gt;Calculadora EMT Pro 3D&lt;/title&gt;
+  &lt;link rel="manifest" href="manifest.json"&gt;
+  &lt;meta name="theme-color" content="#0b1120"&gt;
+  &lt;style&gt;
     :root {
       --bg: #0b1120;
       --panel: #111827;
@@ -233,124 +233,124 @@
       margin-top: 20px;
       padding: 10px;
     }
-  </style>
-</head>
-<body>
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
 
-  <header>
-    <h1>Calculadora EMT Pro 3D</h1>
-    <div style="display:flex; gap:10px; align-items:center;">
-      <select id="themeSelect" aria-label="Cambiar tema">
-        <option value="dark">Tema Oscuro</option>
-        <option value="light">Tema Claro</option>
-        <option value="custom">Tema Personalizado</option>
-      </select>
-      <select id="unit" style="width:auto;">
-        <option value="cm">cm</option>
-        <option value="in">pulgadas (in)</option>
-      </select>
-    </div>
-  </header>
+  &lt;header&gt;
+    &lt;h1&gt;Calculadora EMT Pro 3D&lt;/h1&gt;
+    &lt;div style="display:flex; gap:10px; align-items:center;"&gt;
+      &lt;select id="themeSelect" aria-label="Cambiar tema"&gt;
+        &lt;option value="dark"&gt;Tema Oscuro&lt;/option&gt;
+        &lt;option value="light"&gt;Tema Claro&lt;/option&gt;
+        &lt;option value="custom"&gt;Tema Personalizado&lt;/option&gt;
+      &lt;/select&gt;
+      &lt;select id="unit" style="width:auto;"&gt;
+        &lt;option value="cm"&gt;cm&lt;/option&gt;
+        &lt;option value="in"&gt;pulgadas (in)&lt;/option&gt;
+      &lt;/select&gt;
+    &lt;/div&gt;
+  &lt;/header&gt;
 
-  <main class="app">
-    <section class="card">
-      <div class="tabs" id="tabs">
-        <button class="tab active" data-mode="offset">Offset</button>
-        <button class="tab" data-mode="stub">90° Stub</button>
-        <button class="tab" data-mode="back">Back-to-Back</button>
-        <button class="tab" data-mode="saddle3">Saddle 3-Pt</button>
-        <button class="tab" data-mode="saddle4">Saddle 4-Pt</button>
-      </div>
+  &lt;main class="app"&gt;
+    &lt;section class="card"&gt;
+      &lt;div class="tabs" id="tabs"&gt;
+        &lt;button type="button" class="tab active" data-mode="offset"&gt;Offset&lt;/button&gt;
+        &lt;button type="button" class="tab" data-mode="stub"&gt;90° Stub&lt;/button&gt;
+        &lt;button type="button" class="tab" data-mode="back"&gt;Back-to-Back&lt;/button&gt;
+        &lt;button type="button" class="tab" data-mode="saddle3"&gt;Saddle 3-Pt&lt;/button&gt;
+        &lt;button type="button" class="tab" data-mode="saddle4"&gt;Saddle 4-Pt&lt;/button&gt;
+      &lt;/div&gt;
 
-      <div class="grid-2">
-        <div class="field">
-          <label for="trade">Diámetro EMT</label>
-          <select id="trade">
-            <option value="0.5">1/2"</option>
-            <option value="0.75" selected>3/4"</option>
-            <option value="1">1"</option>
-            <option value="1.25">1-1/4"</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="angle">Ángulo</label>
-          <select id="angle">
-            <option value="22.5">22.5°</option>
-            <option value="30" selected>30°</option>
-            <option value="45">45°</option>
-            <option value="60">60°</option>
-          </select>
-        </div>
-      </div>
+      &lt;div class="grid-2"&gt;
+        &lt;div class="field"&gt;
+          &lt;label for="trade"&gt;Diámetro EMT&lt;/label&gt;
+          &lt;select id="trade"&gt;
+            &lt;option value="0.5"&gt;1/2"&lt;/option&gt;
+            &lt;option value="0.75" selected&gt;3/4"&lt;/option&gt;
+            &lt;option value="1"&gt;1"&lt;/option&gt;
+            &lt;option value="1.25"&gt;1-1/4"&lt;/option&gt;
+          &lt;/select&gt;
+        &lt;/div&gt;
+        &lt;div class="field"&gt;
+          &lt;label for="angle"&gt;Ángulo&lt;/label&gt;
+          &lt;select id="angle"&gt;
+            &lt;option value="10"&gt;10°&lt;/option&gt;
+            &lt;option value="22.5"&gt;22.5°&lt;/option&gt;
+            &lt;option value="30" selected&gt;30°&lt;/option&gt;
+            &lt;option value="45"&gt;45°&lt;/option&gt;
+            &lt;option value="60"&gt;60°&lt;/option&gt;
+          &lt;/select&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
 
-      <div class="grid-2">
-        <div class="field">
-          <label id="lblA" for="valA">Altura / Offset</label>
-          <input type="number" id="valA" step="any" value="15" />
-        </div>
-        <div class="field">
-          <label id="lblB" for="valB">Obstrucción / Ancho</label>
-          <input type="number" id="valB" step="any" value="30" />
-        </div>
-      </div>
+      &lt;div class="grid-2"&gt;
+        &lt;div class="field"&gt;
+          &lt;label id="lblA" for="valA"&gt;Altura / Offset&lt;/label&gt;
+          &lt;input type="number" id="valA" step="any" value="15" /&gt;
+        &lt;/div&gt;
+        &lt;div class="field"&gt;
+          &lt;label id="lblB" for="valB"&gt;Obstrucción / Ancho&lt;/label&gt;
+          &lt;input type="number" id="valB" step="any" value="30" /&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
 
-      <button class="btn" id="calcBtn">Calcular y actualizar 3D</button>
+      &lt;button type="button" class="btn" id="calcBtn"&gt;CALCULAR Y ACTUALIZAR 3D&lt;/button&gt;
 
-      <div class="results" id="results"></div>
-    </section>
+      &lt;div class="results" id="results"&gt;&lt;/div&gt;
+    &lt;/section&gt;
 
-    <section class="card">
-      <div id="viewer">
-        <div class="viewer-hint">Arrastra para rotar · Rueda para zoom</div>
-      </div>
-    </section>
+    &lt;section class="card"&gt;
+      &lt;div id="viewer"&gt;
+        &lt;div class="viewer-hint"&gt;Arrastra para rotar · Rueda para zoom&lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/section&gt;
 
-    <section class="phases-card">
-      <h3>Identificación de Faseseléctricas</h3>
-      <div class="phases-grid">
-        <div class="phase-pill">
-          <span class="dot" style="background:#0F172A; border:1px solid #94a3b8;"></span>
-          <span>Bajo Voltaje 120/208V: Negro / Rojo / Azul</span>
-        </div>
-        <div class="phase-pill">
-          <span class="dot" style="background:#475569;"></span>
-          <span>Neutro Bajo Voltaje: Gris / Blanco</span>
-        </div>
-        <div class="phase-pill">
-          <span class="dot" style="background:#D97706;"></span>
-          <span>Alto Voltaje 277/480V: Naranja / Café / Amarillo</span>
-        </div>
-        <div class="phase-pill">
-          <span class="dot" style="background:#E2E8F0;"></span>
-          <span>Neutro Alto Voltaje: Blanco con raya naranja</span>
-        </div>
-      </div>
-    </section>
-  </main>
+    &lt;section class="phases-card"&gt;
+      &lt;h3&gt;Identificación de Fases Eléctricas&lt;/h3&gt;
+      &lt;div class="phases-grid"&gt;
+        &lt;div class="phase-pill"&gt;
+          &lt;span class="dot" style="background:#0F172A; border:1px solid #94a3b8;"&gt;&lt;/span&gt;
+          &lt;span&gt;Bajo Voltaje 120/208V: Negro / Rojo / Azul&lt;/span&gt;
+        &lt;/div&gt;
+        &lt;div class="phase-pill"&gt;
+          &lt;span class="dot" style="background:#475569;"&gt;&lt;/span&gt;
+          &lt;span&gt;Neutro Bajo Voltaje: Gris / Blanco&lt;/span&gt;
+        &lt;/div&gt;
+        &lt;div class="phase-pill"&gt;
+          &lt;span class="dot" style="background:#D97706;"&gt;&lt;/span&gt;
+          &lt;span&gt;Alto Voltaje 277/480V: Naranja / Café / Amarillo&lt;/span&gt;
+        &lt;/div&gt;
+        &lt;div class="phase-pill"&gt;
+          &lt;span class="dot" style="background:#E2E8F0;"&gt;&lt;/span&gt;
+          &lt;span&gt;Neutro Alto Voltaje: Blanco con raya naranja&lt;/span&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/section&gt;
+  &lt;/main&gt;
 
-  <footer class="footer">
+  &lt;footer class="footer"&gt;
     App creada por JM
-  </footer>
+  &lt;/footer&gt;
 
-  <script type="module">
+  &lt;script type="module"&gt;
     import * as THREE from 'https://unpkg.com/three@0.165.0/build/three.module.js';
     import { OrbitControls } from 'https://unpkg.com/three@0.165.0/examples/jsm/controls/OrbitControls.js';
 
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      window.addEventListener('load', () =&gt; {
+        navigator.serviceWorker.register('./sw.js').catch(() =&gt; {});
       });
     }
 
     const themeSelect = document.getElementById('themeSelect');
-    themeSelect.addEventListener('change', (e) => {
-      if(e.target.value === 'dark') document.documentElement.removeAttribute('data-theme');
+    themeSelect.addEventListener('change', (e) =&gt; {
+      if (e.target.value === 'dark') document.documentElement.removeAttribute('data-theme');
       else document.documentElement.setAttribute('data-theme', e.target.value);
     });
 
     const stubDedIn = { '0.5': 5, '0.75': 6, '1': 8, '1.25': 11 };
-    const shrinkPer( '1.25': 11 };
-    const shrinkPerIn = { '22.5': 0.125, '30': 0.25, '45': 0.375, '60': 0.5 };
+    const shrinkPerIn = { '10': 0.0625, '22.5': 0.1875, '30': 0.25, '45': 0.375, '60': 0.5 };
 
     let mode = 'offset';
     const tabs = document.querySelectorAll('.tab');
@@ -367,11 +367,11 @@
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x070c16);
 
-    const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 500);
+    const camera = new THREE.PerspectiveCamera(45, (container.clientWidth || 320) / (container.clientHeight || 440), 0.1, 500);
     camera.position.set(30, 25, 45);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true });
-    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.setSize(container.clientWidth || 320, container.clientHeight || 440);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     container.appendChild(renderer.domElement);
 
@@ -383,7 +383,6 @@
     dirLight.position.set(20, 50, 20);
     scene.add(dirLight);
 
-    // Pared y piso de referencia
     const floorGeo = new THREE.PlaneGeometry(100, 100);
     const floorMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.9, metalness: 0.1 });
     const floor = new THREE.Mesh(floorGeo, floorMat);
@@ -397,7 +396,6 @@
     wall.position.set(0, 20, -15);
     scene.add(wall);
 
-    // Regla amarilla graduada
     const ruleGeo = new THREE.BoxGeometry(60, 0.3, 0.8);
     const ruleMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.5 });
     const rule = new THREE.Mesh(ruleGeo, ruleMat);
@@ -421,7 +419,7 @@
     }
 
     function setModeUI() {
-      tabs.forEach(t => t.classList.toggle('active', t.dataset.mode === mode));
+      tabs.forEach(t =&gt; t.classList.toggle('active', t.dataset.mode === mode));
       if (mode === 'offset') {
         lblA.textContent = 'Altura / Offset';
         lblB.textContent = 'Tramo recto previo';
@@ -451,8 +449,7 @@
       conduitMesh = new THREE.Mesh(geo, pipeMat);
       scene.add(conduitMesh);
 
-      // Agregar marcas rojas
-      points.forEach(p => {
+      points.forEach(p =&gt; {
         const mGeo = new THREE.SphereGeometry(radius * 1.1, 8, 8);
         const marker = new THREE.Mesh(mGeo, markMat);
         marker.position.copy(p);
@@ -530,14 +527,14 @@
         ];
       }
 
-      resultsEl.innerHTML = rows.map(([k, v]) =>
-        `<div class="row"><span>${k}</span><strong>${v}</strong></div>`
+      resultsEl.innerHTML = rows.map(([k, v]) =&gt;
+        `&lt;div class="row"&gt;&lt;span&gt;${k}&lt;/span&gt;&lt;strong&gt;${v}&lt;/strong&gt;&lt;/div&gt;`
       ).join('');
       rebuildConduit(pts);
     }
 
-    tabs.forEach(tab => {
-      tab.addEventListener('click', () => {
+    tabs.forEach(tab =&gt; {
+      tab.addEventListener('click', () =&gt; {
         mode = tab.dataset.mode;
         setModeUI();
         calculate();
@@ -545,9 +542,10 @@
     });
 
     document.getElementById('calcBtn').addEventListener('click', calculate);
-    [unitEl, tradeEl, angleEl].forEach(el => el.addEventListener('change', calculate));
+    [unitEl, tradeEl, angleEl].forEach(el =&gt; el.addEventListener('change', calculate));
+    [valA, valB].forEach(el =&gt; el.addEventListener('input', calculate));
 
-    window.addEventListener('resize', () => {
+    window.addEventListener('resize', () =&gt; {
       camera.aspect = container.clientWidth / container.clientHeight;
       camera.updateProjectionMatrix();
       renderer.setSize(container.clientWidth, container.clientHeight);
@@ -562,7 +560,6 @@
       renderer.render(scene, camera);
     }
     animate();
-  </script>
-</body>
-</html>
-
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
