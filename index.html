@@ -1,56 +1,70 @@
 <!DOCTYPE html>
-
-
 <html lang="es">
-
 <head>
-
 <meta charset="UTF-8">
-
-<meta name="viewport"
-
-content="width=device-width,
-
-initial-scale=1.0">
-
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Calculadora de Dobleces EMT</title>
-
-<link rel="manifest" href="./manifest.json">
-
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2563eb">
+<style>
+:root { --primary: #2563eb; --bg: #0f172a; --card-bg: #1e293b; --text: #f8fafc; --border: #334155; }
+• { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
+body { background-color: var(--bg); color: var(--text); min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 1rem; }
+.container { width: 100%; max-width: 450px; background: var(--card-bg); border: 1px solid var(--border); border-radius: 1rem; padding: 2rem; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
+h1 { font-size: 1.5rem; margin-bottom: 1.5rem; text-align: center; }
+.form-group { margin-bottom: 1rem; }
+label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.4rem; color: #94a3b8; }
+select, input { width: 100%; padding: 0.75rem; background: #0f172a; border: 1px solid var(--border); border-radius: 0.5rem; color: var(--text); font-size: 1rem; }
+button { width: 100%; padding: 0.75rem; background: var(--primary); color: white; border: none; border-radius: 0.5rem; font-weight: 600; cursor: pointer; margin-top: 1rem; }
+.results { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+.result-item { display: flex; justify-content: space-between; margin-bottom: 0.5rem; }
+.result-item span:last-child { font-weight: bold; color: #38bdf8; }
+</style>
 </head>
-
 <body>
-
+<div class="container">
 <h1>Calculadora EMT</h1>
-
-<input type="number" id="dist"
-
-placeholder="Distancia">
-
-<button onclick="calc()">Calcular</button>
-
+<div class="form-group">
+<label>Tamaño EMT</label>
+<select id="size">
+<option value="0.5">1/2" (Deducción 5")</option>
+<option value="0.75">3/4" (Deducción 6")</option>
+<option value="1.0">1" (Deducción 8")</option>
+</select>
+</div>
+<div class="form-group">
+<label>Distancia (pulgadas)</label>
+<input type="number" id="distance" step="0.1" placeholder="Ej. 24">
+</div>
+<div class="form-group">
+<label>Ángulo</label>
+<select id="angle">
+<option value="30">30° (Mult. 2.0)</option>
+<option value="45">45° (Mult. 1.41)</option>
+<option value="60">60° (Mult. 1.15)</option>
+</select>
+</div>
+<button id="calcBtn">Calcular</button>
+<div class="results" id="resBox" style="display:none;">
+<div class="result-item"><span>Primer marca:</span><span id="m1">-</span></div>
+<div class="result-item"><span>Entre marcas:</span><span id="mDist">-</span></div>
+</div>
+</div>
 <script>
-
-function calc() {
-
-const d =
-
-parseFloat(document.getElementByld("dist").val ue);
-
-alert("Retroceso: "+ (d * 2));
-
 if ("serviceWorker" in navigator) {
-
-window.addEventListener("load", () => {
-
-navigator.serviceWorker.register("./sw.js");
-
-});
-
+window.addEventListener("load", () => navigator.serviceWorker.register("sw.js"));
 }
-
+const ded = { "0.5": 5, "0.75": 6, "1.0": 8 };
+const mult = { "30": 2.0, "45": 1.41, "60": 1.15 };
+document.getElementById("calcBtn").addEventListener("click", () => {
+const s = document.getElementById("size").value;
+const d = parseFloat(document.getElementById("distance").value);
+const a = document.getElementById("angle").value;
+if (isNaN(d)) return alert("Ingrese distancia");
+document.getElementById("m1").innerText = (d - ded[s]).toFixed(2) + " in";
+document.getElementById("mDist").innerText = (d * mult[a]).toFixed(2) + " in";
+document.getElementById("resBox").style.display = "block";
+});
 </script>
-
 </body>
-
 </html>
