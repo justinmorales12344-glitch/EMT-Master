@@ -1,565 +1,1588 @@
-&lt;!DOCTYPE html&gt;
-&lt;html lang="es"&gt;
-&lt;head&gt;
-  &lt;meta charset="UTF-8"&gt;
-  &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
-  &lt;title&gt;Calculadora EMT Pro 3D&lt;/title&gt;
-  &lt;link rel="manifest" href="manifest.json"&gt;
-  &lt;meta name="theme-color" content="#0b1120"&gt;
-  &lt;style&gt;
-    :root {
-      --bg: #0b1120;
-      --panel: #111827;
-      --panel-2: #1e293b;
-      --accent: #38bdf8;
-      --accent-2: #2563eb;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --border: #334155;
-    }
-
-    [data-theme="light"] {
-      --bg: #f8fafc;
-      --panel: #ffffff;
-      --panel-2: #f1f5f9;
-      --accent: #0284c7;
-      --accent-2: #0369a1;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
-    }
-
-    [data-theme="custom"] {
-      --bg: #0f172a;
-      --panel: #1e1b4b;
-      --panel-2: #312e81;
-      --accent: #f59e0b;
-      --accent-2: #d97706;
-      --text: #ffffff;
-      --muted: #c7d2fe;
-      --border: #4338ca;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f59e0b" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="EMT Calc" />
+  <link id="pwaManifestLink" rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Calculadora%20EMT%22%2C%22short_name%22%3A%22EMT%20Calc%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23020617%22%2C%22theme_color%22%3A%22%23f59e0b%22%7D" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Cpath d='M12 44h18l10-24h12' fill='none' stroke='%23f59e0b' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='30' cy='44' r='4' fill='%23ef4444'/%3E%3Ccircle cx='40' cy='20' r='4' fill='%2338bdf8'/%3E%3C/svg%3E" />
+  <title>Calculadora de Dobleces EMT — Electricista NEC</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            safety: {
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
     body {
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      transition: background-color 0.3s, color 0.3s;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    }
+    .grid-blueprint {
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      opacity: 0.6;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
+  <!-- Contenedor principal -->
+  <div class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
+
+    <!-- Encabezado industrial -->
+    <header class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 18h6l4-12h8" />
+              <circle cx="9" cy="18" r="1.5" fill="currentColor" />
+              <circle cx="13" cy="6" r="1.5" fill="currentColor" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight">Calculadora de Dobleces EMT</h1>
+              <span class="px-2 py-0.5 text-[11px] font-mono font-semibold rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
+                NEC 360°
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+              Offset, Stub-up 90°, Kick 90°, Saddle de 3 y 4 puntos, control de grados acumulados y visor 3D.
+            </p>
+          </div>
+        </div>
+
+        <!-- Controles globales: Unidades, Fracciones, Tema -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="installPwaBtn" type="button" class="hidden px-3 py-2 text-xs font-bold rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition shadow-sm">
+            📲 Instalar App
+          </button>
+          <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1 border border-slate-200 dark:border-slate-700">
+            <button id="unitInBtn" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-lg transition bg-amber-500 text-slate-950 shadow-sm">
+              Pulgadas (in)
+            </button>
+            <button id="unitCmBtn" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-lg transition text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
+              Métrico (cm/mm)
+            </button>
+          </div>
+
+          <button id="fracToggleBtn" type="button" class="px-3 py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 transition" title="Mostrar fracciones aproximadas en pulgadas">
+            Fracciones: <span id="fracStateText" class="font-mono text-amber-500">ON</span>
+          </button>
+
+          <button id="themeToggleBtn" type="button" class="px-3 py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 transition flex items-center gap-1.5" aria-label="Cambiar tema">
+            <span id="themeIcon">☀️</span>
+            <span id="themeLabel">Claro</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Barra de acumulación de grados NEC (360°) -->
+      <div class="mt-4 pt-4 border-t border-slate-200 dark:border-slate-800">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+          <div class="flex items-center gap-2 text-xs sm:text-sm font-semibold">
+            <span>Acumulación de Grados en el Tramo (NEC):</span>
+            <span id="totalDegreesBadge" class="font-mono px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+              0° / 360°
+            </span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="addCurrentBendBtn" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 transition shadow-sm">
+              + Registrar doblez actual (<span id="currentBendDegLabel">60°</span>)
+            </button>
+            <button id="undoBendBtn" type="button" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+              Deshacer
+            </button>
+            <button id="clearBendsBtn" type="button" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+              Limpiar tramo
+            </button>
+          </div>
+        </div>
+
+        <div class="w-full h-3 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden border border-slate-300/60 dark:border-slate-700/60">
+          <div id="necProgressBar" class="h-full bg-emerald-500 transition-all duration-300 rounded-full" style="width: 0%"></div>
+        </div>
+
+        <div id="necAlertBox" class="hidden mt-2.5 px-3.5 py-2.5 rounded-xl bg-red-500/15 border border-red-500/40 text-red-700 dark:text-red-300 text-xs sm:text-sm font-medium flex items-center gap-2">
+          <span class="text-base">⚠️</span>
+          <span><strong>Límite NEC excedido (&gt;360°):</strong> Debes instalar una caja de jalado, condulet (LB/LR/LL) o junta de registro antes de continuar.</span>
+        </div>
+
+        <div id="bendHistoryList" class="mt-2.5 flex flex-wrap gap-1.5 text-xs"></div>
+      </div>
+    </header>
+
+    <!-- Navegación por pestañas -->
+    <nav class="grid grid-cols-2 sm:grid-cols-6 gap-2" aria-label="Tipos de doblez">
+      <button data-tab="offset" class="tab-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition flex items-center justify-center gap-1.5">
+        <span>1. Offset</span>
+      </button>
+      <button data-tab="stub" class="tab-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition flex items-center justify-center gap-1.5">
+        <span>2. Stub-up 90°</span>
+      </button>
+      <button data-tab="kick" class="tab-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition flex items-center justify-center gap-1.5">
+        <span>3. Kick 90°</span>
+      </button>
+      <button data-tab="saddle3" class="tab-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition flex items-center justify-center gap-1.5">
+        <span>4. Saddle 3 Pts</span>
+      </button>
+      <button data-tab="saddle4" class="tab-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition flex items-center justify-center gap-1.5">
+        <span>5. Saddle 4 Pts</span>
+      </button>
+      <button data-tab="tables" class="tab-btn col-span-2 sm:col-span-1 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition flex items-center justify-center gap-1.5">
+        <span>Tablas EMT</span>
+      </button>
+    </nav>
+
+    <!-- Toast de copia -->
+    <div id="toastBanner" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950 text-xs sm:text-sm font-semibold shadow-xl border border-white/10">
+      Marca copiada al portapapeles
+    </div>
+
+    <!-- Área principal de calculadora -->
+    <main id="calcWorkspace" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- Panel izquierdo: Entradas -->
+      <section class="lg:col-span-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-5 space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+          <h2 id="inputPanelTitle" class="text-base sm:text-lg font-bold">Parámetros de Offset</h2>
+          <span id="inputFormulaBadge" class="text-[11px] font-mono text-slate-500 dark:text-slate-400">h / sin(θ)</span>
+        </div>
+
+        <!-- 1. OFFSET -->
+        <div id="panel-offset" class="tab-panel space-y-4">
+          <div>
+            <label for="offsetHeight" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+              Altura de Offset (h) — <span class="unit-label">in</span> <span class="font-normal normal-case text-slate-400">(ej. 4, .73, 3/4, 3/8)</span>
+            </label>
+            <input id="offsetHeight" type="text" inputmode="decimal" value="4" class="w-full px-3.5 py-2.5 rounded-xl font-mono text-base font-semibold bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+              Ángulo de Doblez (θ)
+            </label>
+            <div class="grid grid-cols-5 gap-1.5" id="offsetAngleGroup">
+              <button type="button" data-angle="10" class="angle-btn py-2 rounded-xl font-mono text-xs sm:text-sm font-bold border transition">10°</button>
+              <button type="button" data-angle="22.5" class="angle-btn py-2 rounded-xl font-mono text-xs sm:text-sm font-bold border transition">22.5°</button>
+              <button type="button" data-angle="30" class="angle-btn py-2 rounded-xl font-mono text-xs sm:text-sm font-bold border transition">30°</button>
+              <button type="button" data-angle="45" class="angle-btn py-2 rounded-xl font-mono text-xs sm:text-sm font-bold border transition">45°</button>
+              <button type="button" data-angle="60" class="angle-btn py-2 rounded-xl font-mono text-xs sm:text-sm font-bold border transition">60°</button>
+            </div>
+          </div>
+
+          <div>
+            <label for="offsetRefLength" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+              Distancia de Referencia (Back-to-Back / Stub) — <span class="unit-label">in</span>
+            </label>
+            <input id="offsetRefLength" type="text" inputmode="decimal" value="24" class="w-full px-3.5 py-2.5 rounded-xl font-mono text-base font-semibold bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
+              Usado para calcular el punto de retroceso (back-to-back) sumando el encogimiento (shrink).
+            </p>
+          </div>
+        </div>
+
+        <!-- 2. STUB-UP 90° -->
+        <div id="panel-stub" class="tab-panel hidden space-y-4">
+          <div>
+            <label for="stubHeight" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+              Altura de Subida (Stub Height) — <span class="unit-label">in</span> <span class="font-normal normal-case text-slate-400">(ej. 12, 12 3/8)</span>
+            </label>
+            <input id="stubHeight" type="text" inputmode="decimal" value="12" class="w-full px-3.5 py-2.5 rounded-xl font-mono text-base font-semibold bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+
+          <div>
+            <label for="stubTradeSize" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+              Trade Size EMT
+            </label>
+            <select id="stubTradeSize" class="w-full px-3.5 py-2.5 rounded-xl font-mono text-sm font-semibold bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500">
+              <option value="1/2">1/2" EMT (Deducción: 5")</option>
+              <option value="3/4" selected>3/4" EMT (Deducción: 6")</option>
+              <option value="1">1" EMT (Deducción: 8")</option>
+              <option value="1-1/4">1-1/4" EMT (Deducción: 11")</option>
+              <option value="1-1/2">1-1/2" EMT (Deducción: 11")</option>
+              <option value="2">2" EMT (Deducción: 12")</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="stubCutAllowance" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+              Tramo recto adicional antes del codo (opcional) — <span class="unit-label">in</span>
+            </label>
+            <input id="stubCutAllowance" type="text" inputmode="decimal" value="0" class="w-full px-3.5 py-2.5 rounded-xl font-mono text-base font-semibold bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+        </div>
+
+        <!-- 3. KICK 90° -->
+        <div id="panel-kick" class="tab-panel hidden space-y-4">
+          <div>
+            <label for="kickHeight" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+              Altura del Kick (h) — <span class="unit-label">in</span> <span class="font-normal normal-case text-slate-400">(ej. 10, 10 3/4, .73)</span>
+            </label>
+            <input id="kickHeight" type="text" inputmode="decimal" value="10" class="w-full px-3.5 py-2.5 rounded-xl font-mono text-base font-semibold bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+              Ángulo del Kick (θ)
+            </label>
+            <div class="grid grid-cols-5 gap-1.5" id="kickAngleGroup">
+              <button type="button" data-angle="10" class="kick-angle-btn py-2 rounded-xl font-mono text-xs sm:text-sm font-bold border transition">10°</button>
+              <button type="button" data-angle="22.5" class="kick-angle-btn py-2 rounded-xl font-mono text-xs sm:text-sm font-bold border transition">22.5°</button>
+              <button type="button" data-angle="30" class="kick-angle-btn py-2 rounded-xl font-mono text-xs sm:text-sm font-bold border transition">30°</button>
+              <button type="button" data-angle="45" class="kick-angle-btn py-2 rounded-xl font-mono text-xs sm:text-sm font-bold border transition">45°</button>
+              <button type="button" data-angle="60" class="kick-angle-btn py-2 rounded-xl font-mono text-xs sm:text-sm font-bold border transition">60°</button>
+            </div>
+          </div>
+
+          <div>
+            <label for="kickTradeSize" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+              Trade Size EMT
+            </label>
+            <select id="kickTradeSize" class="w-full px-3.5 py-2.5 rounded-xl font-mono text-sm font-semibold bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500">
+              <option value="1/2">1/2" EMT (Deducción: 5")</option>
+              <option value="3/4" selected>3/4" EMT (Deducción: 6")</option>
+              <option value="1">1" EMT (Deducción: 8")</option>
+              <option value="1-1/4">1-1/4" EMT (Deducción: 11")</option>
+              <option value="1-1/2">1-1/2" EMT (Deducción: 11")</option>
+              <option value="2">2" EMT (Deducción: 12")</option>
+            </select>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
+              Mide la marca del kick desde la parte trasera (espalda) del 90° hacia el resto de la pipa.
+            </p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+              Dirección / Inclinación del Kick
+            </label>
+            <div class="grid grid-cols-4 gap-1.5" id="kickDirGroup">
+              <button type="button" data-dir="up" class="kick-dir-btn py-2 rounded-xl font-mono text-xs font-bold border transition">↑ Arriba</button>
+              <button type="button" data-dir="down" class="kick-dir-btn py-2 rounded-xl font-mono text-xs font-bold border transition">↓ Abajo</button>
+              <button type="button" data-dir="right" class="kick-dir-btn py-2 rounded-xl font-mono text-xs font-bold border transition">→ Der.</button>
+              <button type="button" data-dir="left" class="kick-dir-btn py-2 rounded-xl font-mono text-xs font-bold border transition">← Izq.</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. SADDLE 3 PUNTOS -->
+        <div id="panel-saddle3" class="tab-panel hidden space-y-4">
+          <div>
+            <label for="saddle3Height" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+              Altura de Obstáculo (h) — <span class="unit-label">in</span> <span class="font-normal normal-case text-slate-400">(ej. 2 1/2, 3/4)</span>
+            </label>
+            <input id="saddle3Height" type="text" inputmode="decimal" value="2.5" class="w-full px-3.5 py-2.5 rounded-xl font-mono text-base font-semibold bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+              Ángulo Central (θ) — Lados a θ/2
+            </label>
+            <div class="grid grid-cols-2 gap-2" id="saddle3AngleGroup">
+              <button type="button" data-angle="45" class="s3-angle-btn py-2 rounded-xl font-mono text-xs sm:text-sm font-bold border transition">Centro 45° / Lados 22.5°</button>
+              <button type="button" data-angle="60" class="s3-angle-btn py-2 rounded-xl font-mono text-xs sm:text-sm font-bold border transition">Centro 60° / Lados 30°</button>
+            </div>
+          </div>
+
+          <div>
+            <label for="saddle3StartMark" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+              Marca del Centro del Obstáculo — <span class="unit-label">in</span>
+            </label>
+            <input id="saddle3StartMark" type="text" inputmode="decimal" value="18" class="w-full px-3.5 py-2.5 rounded-xl font-mono text-base font-semibold bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+        </div>
+
+        <!-- 5. SADDLE 4 PUNTOS -->
+        <div id="panel-saddle4" class="tab-panel hidden space-y-4">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="saddle4Height" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                Altura (h) — <span class="unit-label">in</span>
+              </label>
+              <input id="saddle4Height" type="text" inputmode="decimal" value="3" class="w-full px-3.5 py-2.5 rounded-xl font-mono text-base font-semibold bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+            <div>
+              <label for="saddle4Width" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                Ancho Obstáculo — <span class="unit-label">in</span>
+              </label>
+              <input id="saddle4Width" type="text" inputmode="decimal" value="8" class="w-full px-3.5 py-2.5 rounded-xl font-mono text-base font-semibold bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+              Ángulo de Doblez (θ)
+            </label>
+            <div class="grid grid-cols-4 gap-1.5" id="saddle4AngleGroup">
+              <button type="button" data-angle="10" class="s4-angle-btn py-2 rounded-xl font-mono text-xs sm:text-sm font-bold border transition">10°</button>
+              <button type="button" data-angle="22.5" class="s4-angle-btn py-2 rounded-xl font-mono text-xs sm:text-sm font-bold border transition">22.5°</button>
+              <button type="button" data-angle="30" class="s4-angle-btn py-2 rounded-xl font-mono text-xs sm:text-sm font-bold border transition">30°</button>
+              <button type="button" data-angle="45" class="s4-angle-btn py-2 rounded-xl font-mono text-xs sm:text-sm font-bold border transition">45°</button>
+            </div>
+          </div>
+
+          <div>
+            <label for="saddle4StartMark" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+              Marca Inicial (Cara Entrada Obstáculo) — <span class="unit-label">in</span>
+            </label>
+            <input id="saddle4StartMark" type="text" inputmode="decimal" value="20" class="w-full px-3.5 py-2.5 rounded-xl font-mono text-base font-semibold bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+        </div>
+
+        <!-- 6. TABLAS -->
+        <div id="panel-tables" class="tab-panel hidden space-y-3 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+          <p>Referencia rápida estándar para tubería EMT (Electrical Metallic Tubing) y multiplicadores trigonométricos de campo.</p>
+          <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-800 dark:text-amber-300 text-xs">
+            Tip: Usa la tabla de la derecha para consultar deducciones (take-up), ganancia de 90° y multiplicadores de offset.
+          </div>
+        </div>
+      </section>
+
+      <!-- Panel derecho: Visor 3D/2D, Resultados y Tablas -->
+      <section class="lg:col-span-7 space-y-5">
+        <!-- Diagrama técnico interactivo -->
+        <div id="diagramCard" class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Esquema Técnico de Marcas</span>
+              <span id="diagramSubtitle" class="text-xs font-mono text-amber-500 font-semibold">Offset 45°</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button id="view3DBtn" type="button" class="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-amber-500 text-slate-950 transition">
+                Vista 3D (Girar)
+              </button>
+              <button id="view2DBtn" type="button" class="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition">
+                Esquema 2D
+              </button>
+              <button id="resetCamBtn" type="button" class="px-2.5 py-1 text-[11px] font-semibold rounded-lg border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                Centrar
+              </button>
+              <button id="expand3DBtn" type="button" class="px-2.5 py-1 text-[11px] font-bold rounded-lg border border-amber-500/50 bg-amber-500/15 text-amber-600 dark:text-amber-400 hover:bg-amber-500 hover:text-slate-950 transition flex items-center gap-1" title="Agrandar vista 3D">
+                <span id="expand3DIcon">⛶</span>
+                <span id="expand3DText">Agrandar</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Visor 3D interactivo -->
+          <div id="threeContainer" class="relative w-full h-80 sm:h-96 rounded-xl bg-slate-950/90 border border-slate-200 dark:border-slate-800 overflow-hidden cursor-grab active:cursor-grabbing">
+            <div id="threeHud" class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-slate-900/80 border border-slate-700 text-[11px] font-mono text-amber-400 pointer-events-none z-10">
+              Offset 45°
+            </div>
+            <div class="absolute bottom-2.5 right-2.5 px-2 py-1 rounded-lg bg-slate-900/75 text-[10px] font-mono text-slate-400 pointer-events-none z-10">
+              Arrastra para girar · Rueda para zoom
+            </div>
+          </div>
+
+          <!-- Esquema 2D SVG -->
+          <div id="svgContainer" class="hidden w-full h-64 sm:h-72 rounded-xl grid-blueprint bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center justify-center p-2">
+            <svg id="bendDiagram" viewBox="0 0 640 200" class="w-full h-full"></svg>
+          </div>
+        </div>
+
+        <!-- Tarjetas de resultados -->
+        <div id="resultsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+
+        <!-- Tabla de referencia EMT -->
+        <div id="referenceTablesCard" class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm sm:text-base font-bold">Referencia Rápida EMT Estándar</h3>
+            <span class="text-[11px] font-mono text-slate-500 dark:text-slate-400">Deducción / Gain / Multipliers</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-mono text-xs">
+                  <th class="py-2 pr-3">Trade Size</th>
+                  <th class="py-2 px-3">Deducción (90°)</th>
+                  <th class="py-2 px-3">Gain (90° aprox.)</th>
+                  <th class="py-2 pl-3">Radio Ref.</th>
+                </tr>
+              </thead>
+              <tbody id="emtTableBody" class="divide-y divide-slate-100 dark:divide-slate-800/70 font-mono"></tbody>
+            </table>
+          </div>
+
+          <div class="overflow-x-auto pt-2">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-mono text-xs">
+                  <th class="py-2 pr-3">Ángulo</th>
+                  <th class="py-2 px-3">Multiplicador (1/sin θ)</th>
+                  <th class="py-2 px-3">Shrink / in de h</th>
+                  <th class="py-2 pl-3">Uso típico</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 dark:divide-slate-800/70 font-mono">
+                <tr><td class="py-1.5 pr-3">10°</td><td class="py-1.5 px-3">5.76</td><td class="py-1.5 px-3">1/16"</td><td class="py-1.5 pl-3 font-sans text-slate-500 dark:text-slate-400">Saddle 4 pts largo</td></tr>
+                <tr><td class="py-1.5 pr-3">22.5°</td><td class="py-1.5 px-3">2.61</td><td class="py-1.5 px-3">3/16"</td><td class="py-1.5 pl-3 font-sans text-slate-500 dark:text-slate-400">Offsets suaves / Saddle</td></tr>
+                <tr><td class="py-1.5 pr-3">30°</td><td class="py-1.5 px-3">2.00</td><td class="py-1.5 px-3">1/4"</td><td class="py-1.5 pl-3 font-sans text-slate-500 dark:text-slate-400">Estándar de campo</td></tr>
+                <tr><td class="py-1.5 pr-3">45°</td><td class="py-1.5 px-3">1.41</td><td class="py-1.5 px-3">3/8"</td><td class="py-1.5 pl-3 font-sans text-slate-500 dark:text-slate-400">Obstáculos pronunciados</td></tr>
+                <tr><td class="py-1.5 pr-3">60°</td><td class="py-1.5 px-3">1.15</td><td class="py-1.5 px-3">1/2"</td><td class="py-1.5 pl-3 font-sans text-slate-500 dark:text-slate-400">Espacios muy reducidos</td></tr>
+              </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- Referencia de código de colores de fases en paneles -->
+    <section class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-5 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold">Código de Colores de Fases en Paneles</h2>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+            Orden estándar de referencia en campo (verifica siempre el código local y la etiqueta del tablero).
+          </p>
+        </div>
+        <span class="px-2.5 py-1 text-[11px] font-mono font-semibold rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 w-fit">
+          A · B · C · N · GND
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3.5">
+        <!-- Trifásico 120/208V (Bajo Voltaje) -->
+        <div class="rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">Trifásico 120/208V</h3>
+            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">Bajo V</span>
+          </div>
+          <div class="space-y-1.5 text-xs font-mono">
+            <div class="flex items-center justify-between"><span class="flex items-center gap-2"><span class="w-3.5 h-3.5 rounded-full bg-black border border-slate-500"></span>Fase A</span><span class="text-slate-500 dark:text-slate-400">Negro</span></div>
+            <div class="flex items-center justify-between"><span class="flex items-center gap-2"><span class="w-3.5 h-3.5 rounded-full bg-red-600"></span>Fase B</span><span class="text-slate-500 dark:text-slate-400">Rojo</span></div>
+            <div class="flex items-center justify-between"><span class="flex items-center gap-2"><span class="w-3.5 h-3.5 rounded-full bg-blue-600"></span>Fase C</span><span class="text-slate-500 dark:text-slate-400">Azul</span></div>
+            <div class="flex items-center justify-between"><span class="flex items-center gap-2"><span class="w-3.5 h-3.5 rounded-full bg-white border border-slate-400"></span>Neutro</span><span class="text-slate-500 dark:text-slate-400">Blanco</span></div>
+            <div class="flex items-center justify-between"><span class="flex items-center gap-2"><span class="w-3.5 h-3.5 rounded-full bg-green-600"></span>Tierra</span><span class="text-slate-500 dark:text-slate-400">Verde / Desnudo</span></div>
+          </div>
+        </div>
+
+        <!-- 2 Fases / Monofásico 120/240V (Bajo Voltaje) -->
+        <div class="rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">2 Fases / 120-240V</h3>
+            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">Bajo V</span>
+          </div>
+          <div class="space-y-1.5 text-xs font-mono">
+            <div class="flex items-center justify-between"><span class="flex items-center gap-2"><span class="w-3.5 h-3.5 rounded-full bg-black border border-slate-500"></span>Línea 1</span><span class="text-slate-500 dark:text-slate-400">Negro</span></div>
+            <div class="flex items-center justify-between"><span class="flex items-center gap-2"><span class="w-3.5 h-3.5 rounded-full bg-red-600"></span>Línea 2</span><span class="text-slate-500 dark:text-slate-400">Rojo</span></div>
+            <div class="flex items-center justify-between"><span class="flex items-center gap-2"><span class="w-3.5 h-3.5 rounded-full bg-white border border-slate-400"></span>Neutro</span><span class="text-slate-500 dark:text-slate-400">Blanco</span></div>
+            <div class="flex items-center justify-between"><span class="flex items-center gap-2"><span class="w-3.5 h-3.5 rounded-full bg-green-600"></span>Tierra</span><span class="text-slate-500 dark:text-slate-400">Verde / Desnudo</span></div>
+          </div>
+        </div>
+
+        <!-- Trifásico 277/480V (Alto / Tensión Alta Comercial) -->
+        <div class="rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">Trifásico 277/480V</h3>
+            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400">480V</span>
+          </div>
+          <div class="space-y-1.5 text-xs font-mono">
+            <div class="flex items-center justify-between"><span class="flex items-center gap-2"><span class="w-3.5 h-3.5 rounded-full bg-amber-800"></span>Fase A</span><span class="text-slate-500 dark:text-slate-400">Café (Brown)</span></div>
+            <div class="flex items-center justify-between"><span class="flex items-center gap-2"><span class="w-3.5 h-3.5 rounded-full bg-orange-500"></span>Fase B</span><span class="text-slate-500 dark:text-slate-400">Naranja</span></div>
+            <div class="flex items-center justify-between"><span class="flex items-center gap-2"><span class="w-3.5 h-3.5 rounded-full bg-yellow-400"></span>Fase C</span><span class="text-slate-500 dark:text-slate-400">Amarillo</span></div>
+            <div class="flex items-center justify-between"><span class="flex items-center gap-2"><span class="w-3.5 h-3.5 rounded-full bg-slate-300 border border-slate-500"></span>Neutro</span><span class="text-slate-500 dark:text-slate-400">Gris</span></div>
+            <div class="flex items-center justify-between"><span class="flex items-center gap-2"><span class="w-3.5 h-3.5 rounded-full bg-green-600"></span>Tierra</span><span class="text-slate-500 dark:text-slate-400">Verde / Franja</span></div>
+          </div>
+        </div>
+
+        <!-- Media / Alto Voltaje (MT/HV) -->
+        <div class="rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">Alto Voltaje (&gt;600V)</h3>
+            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-red-500/15 text-red-600 dark:text-red-400">HV</span>
+          </div>
+          <div class="space-y-1.5 text-xs font-mono">
+            <div class="flex items-center justify-between"><span class="flex items-center gap-2"><span class="w-3.5 h-3.5 rounded-full bg-red-600"></span>Fase A</span><span class="text-slate-500 dark:text-slate-400">Rojo (ANSI/IEC)</span></div>
+            <div class="flex items-center justify-between"><span class="flex items-center gap-2"><span class="w-3.5 h-3.5 rounded-full bg-yellow-400"></span>Fase B</span><span class="text-slate-500 dark:text-slate-400">Amarillo</span></div>
+            <div class="flex items-center justify-between"><span class="flex items-center gap-2"><span class="w-3.5 h-3.5 rounded-full bg-blue-600"></span>Fase C</span><span class="text-slate-500 dark:text-slate-400">Azul</span></div>
+            <div class="flex items-center justify-between"><span class="flex items-center gap-2"><span class="w-3.5 h-3.5 rounded-full bg-green-600"></span>Tierra</span><span class="text-slate-500 dark:text-slate-400">Verde / Cobre</span></div>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 pt-1">
+            Nota: En delta con pierna alta (high-leg) se suele marcar con cinta naranja.
+          </p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const IN_TO_CM = 2.54;
+
+    // Datos estándar EMT en pulgadas
+    const EMT_SPECS = {
+      '1/2':   { label: '1/2"',   deductionIn: 5,  gainIn: 2.63, radiusIn: 4.0 },
+      '3/4':   { label: '3/4"',   deductionIn: 6,  gainIn: 3.13, radiusIn: 4.5 },
+      '1':     { label: '1"',     deductionIn: 8,  gainIn: 4.00, radiusIn: 5.75 },
+      '1-1/4': { label: '1-1/4"', deductionIn: 11, gainIn: 5.25, radiusIn: 7.25 },
+      '1-1/2': { label: '1-1/2"', deductionIn: 11, gainIn: 5.75, radiusIn: 8.25 },
+      '2':     { label: '2"',     deductionIn: 12, gainIn: 6.50, radiusIn: 9.5 }
+    };
+
+    // Estado global de la aplicación
+    const state = {
+      tab: 'offset',
+      unit: 'in',
+      showFractions: true,
+      darkMode: true,
+      viewMode: '3d',
+      offsetAngle: 30,
+      kickAngle: 30,
+      kickDir: 'up',
+      saddle3Angle: 45,
+      saddle4Angle: 30,
+      bendHistory: []
+    };
+
+    // Parseo de medidas con soporte para fracciones y decimales (.73, 3/4, 3/8, 10 3/8)
+    function parseMeasurement(val) {
+      if (typeof val === 'number') return Number.isFinite(val) ? val : 0;
+      const str = String(val ?? '').trim().replace(/"/g, '').replace(/,/g, '.');
+      if (!str) return 0;
+
+      const mixedMatch = str.match(/^(-?\d+)\s*[-\s]\s*(\d+)\s*\/\s*(\d+)$/);
+      if (mixedMatch) {
+        const whole = parseFloat(mixedMatch[1]);
+        const num = parseFloat(mixedMatch[2]);
+        const den = parseFloat(mixedMatch[3]);
+        if (den !== 0) return whole < 0 ? whole - num / den : whole + num / den;
+      }
+
+      const fracMatch = str.match(/^(-?\d+)\s*\/\s*(\d+)$/);
+      if (fracMatch) {
+        const num = parseFloat(fracMatch[1]);
+        const den = parseFloat(fracMatch[2]);
+        if (den !== 0) return num / den;
+      }
+
+      const n = parseFloat(str);
+      return Number.isFinite(n) ? n : 0;
     }
 
-    .app {
-      max-width: 1040px;
-      width: 100%;
-      display: grid;
-      grid-template-columns: 1fr 1.15fr;
-      gap: 16px;
+    function toInches(val) {
+      const n = parseMeasurement(val);
+      return state.unit === 'cm' ? n / IN_TO_CM : n;
     }
 
-    @media (max-width: 860px) {
-      .app { grid-template-columns: 1fr; }
+    function toFractionIn(inches) {
+      const sign = inches < 0 ? '-' : '';
+      const abs = Math.abs(inches);
+      const whole = Math.floor(abs);
+      const rem = abs - whole;
+      const sixteenths = Math.round(rem * 16);
+      if (sixteenths === 0) return `${sign}${whole}"`;
+      if (sixteenths === 16) return `${sign}${whole + 1}"`;
+      let num = sixteenths;
+      let den = 16;
+      while (num % 2 === 0 && den > 1) {
+        num /= 2;
+        den /= 2;
+      }
+      return whole > 0 ? `${sign}${whole} ${num}/${den}"` : `${sign}${num}/${den}"`;
     }
 
-    header {
-      grid-column: 1 / -1;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      padding: 14px 18px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
+    function formatLength(inches) {
+      if (!Number.isFinite(inches)) return '—';
+      if (state.unit === 'cm') {
+        const cm = inches * IN_TO_CM;
+        const mm = Math.round(inches * IN_TO_CM * 10);
+        return `${cm.toFixed(2)} cm (${mm} mm)`;
+      }
+      const dec = `${inches.toFixed(2)}"`;
+      return state.showFractions ? `${dec} · ${toFractionIn(inches)}` : dec;
     }
 
-    h1 { font-size: 1.35rem; letter-spacing: -0.02em; }
-
-    .tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 14px;
+    function degToRad(deg) {
+      return (deg * Math.PI) / 180;
     }
 
-    .tab {
-      padding: 8px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--panel-2);
-      color: var(--muted);
-      font-weight: 600;
-      cursor: pointer;
+    function copyText(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(`Copiado: ${text}`);
+      } catch (e) {
+        showToast('No se pudo copiar');
+      }
     }
 
-    .tab.active {
-      background: linear-gradient(135deg, var(--accent-2), var(--accent));
-      color: #fff;
-      border-color: transparent;
+    function showToast(msg) {
+      const toast = document.getElementById('toastBanner');
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toast.classList.add('hidden'), 1800);
     }
 
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px;
-      height: fit-content;
+    function getCurrentBendDegrees() {
+      switch (state.tab) {
+        case 'offset': return state.offsetAngle * 2;
+        case 'stub': return 90;
+        case 'kick': return 90 + state.kickAngle;
+        case 'saddle3': return state.saddle3Angle + (state.saddle3Angle / 2) * 2;
+        case 'saddle4': return state.saddle4Angle * 4;
+        default: return 0;
+      }
     }
 
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
+    function renderNecBar() {
+      const total = state.bendHistory.reduce((acc, item) => acc + item.deg, 0);
+      const pct = Math.min(100, (total / 360) * 100);
+      const badge = document.getElementById('totalDegreesBadge');
+      const bar = document.getElementById('necProgressBar');
+      const alertBox = document.getElementById('necAlertBox');
+      const list = document.getElementById('bendHistoryList');
+      const curLabel = document.getElementById('currentBendDegLabel');
 
-    .field { margin-bottom: 12px; }
+      curLabel.textContent = `${getCurrentBendDegrees()}°`;
+      badge.textContent = `${total}° / 360°`;
+      bar.style.width = `${pct}%`;
 
-    label {
-      display: block;
-      font-size: 0.78rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-
-    input, select {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 1rem;
-    }
-
-    .btn {
-      width: 100%;
-      padding: 12px;
-      border: none;
-      border-radius: 12px;
-      background: linear-gradient(135deg, var(--accent-2), var(--accent));
-      color: #fff;
-      font-weight: 700;
-      font-size: 1rem;
-      cursor: pointer;
-      margin-top: 4px;
-    }
-
-    .results {
-      margin-top: 14px;
-      display: grid;
-      gap: 8px;
-    }
-
-    .row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: var(--panel-2);
-      border: 1px solid rgba(255,255,255,0.06);
-    }
-
-    .row strong { color: var(--accent); font-size: 1.05rem; }
-
-    #viewer {
-      width: 100%;
-      height: 440px;
-      border-radius: 14px;
-      overflow: hidden;
-      background: #070c16;
-      border: 1px solid var(--border);
-      position: relative;
-    }
-
-    .viewer-hint {
-      position: absolute;
-      bottom: 10px;
-      left: 12px;
-      font-size: 0.78rem;
-      color: var(--muted);
-      background: rgba(11, 17, 32, 0.75);
-      padding: 4px 8px;
-      border-radius: 8px;
-      pointer-events: none;
-    }
-
-    .phases-card {
-      margin-top: 16px;
-      grid-column: 1 / -1;
-      padding: 16px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-    }
-
-    .phases-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
-      margin-top: 10px;
-    }
-
-    .phase-pill {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 8px 12px;
-      border-radius: 8px;
-      background: var(--panel-2);
-      font-size: 0.85rem;
-    }
-
-    .dot {
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
-
-    .footer {
-      grid-column: 1 / -1;
-      text-align: center;
-      font-size: 0.85rem;
-      color: var(--muted);
-      margin-top: 20px;
-      padding: 10px;
-    }
-  &lt;/style&gt;
-&lt;/head&gt;
-&lt;body&gt;
-
-  &lt;header&gt;
-    &lt;h1&gt;Calculadora EMT Pro 3D&lt;/h1&gt;
-    &lt;div style="display:flex; gap:10px; align-items:center;"&gt;
-      &lt;select id="themeSelect" aria-label="Cambiar tema"&gt;
-        &lt;option value="dark"&gt;Tema Oscuro&lt;/option&gt;
-        &lt;option value="light"&gt;Tema Claro&lt;/option&gt;
-        &lt;option value="custom"&gt;Tema Personalizado&lt;/option&gt;
-      &lt;/select&gt;
-      &lt;select id="unit" style="width:auto;"&gt;
-        &lt;option value="cm"&gt;cm&lt;/option&gt;
-        &lt;option value="in"&gt;pulgadas (in)&lt;/option&gt;
-      &lt;/select&gt;
-    &lt;/div&gt;
-  &lt;/header&gt;
-
-  &lt;main class="app"&gt;
-    &lt;section class="card"&gt;
-      &lt;div class="tabs" id="tabs"&gt;
-        &lt;button type="button" class="tab active" data-mode="offset"&gt;Offset&lt;/button&gt;
-        &lt;button type="button" class="tab" data-mode="stub"&gt;90° Stub&lt;/button&gt;
-        &lt;button type="button" class="tab" data-mode="back"&gt;Back-to-Back&lt;/button&gt;
-        &lt;button type="button" class="tab" data-mode="saddle3"&gt;Saddle 3-Pt&lt;/button&gt;
-        &lt;button type="button" class="tab" data-mode="saddle4"&gt;Saddle 4-Pt&lt;/button&gt;
-      &lt;/div&gt;
-
-      &lt;div class="grid-2"&gt;
-        &lt;div class="field"&gt;
-          &lt;label for="trade"&gt;Diámetro EMT&lt;/label&gt;
-          &lt;select id="trade"&gt;
-            &lt;option value="0.5"&gt;1/2"&lt;/option&gt;
-            &lt;option value="0.75" selected&gt;3/4"&lt;/option&gt;
-            &lt;option value="1"&gt;1"&lt;/option&gt;
-            &lt;option value="1.25"&gt;1-1/4"&lt;/option&gt;
-          &lt;/select&gt;
-        &lt;/div&gt;
-        &lt;div class="field"&gt;
-          &lt;label for="angle"&gt;Ángulo&lt;/label&gt;
-          &lt;select id="angle"&gt;
-            &lt;option value="10"&gt;10°&lt;/option&gt;
-            &lt;option value="22.5"&gt;22.5°&lt;/option&gt;
-            &lt;option value="30" selected&gt;30°&lt;/option&gt;
-            &lt;option value="45"&gt;45°&lt;/option&gt;
-            &lt;option value="60"&gt;60°&lt;/option&gt;
-          &lt;/select&gt;
-        &lt;/div&gt;
-      &lt;/div&gt;
-
-      &lt;div class="grid-2"&gt;
-        &lt;div class="field"&gt;
-          &lt;label id="lblA" for="valA"&gt;Altura / Offset&lt;/label&gt;
-          &lt;input type="number" id="valA" step="any" value="15" /&gt;
-        &lt;/div&gt;
-        &lt;div class="field"&gt;
-          &lt;label id="lblB" for="valB"&gt;Obstrucción / Ancho&lt;/label&gt;
-          &lt;input type="number" id="valB" step="any" value="30" /&gt;
-        &lt;/div&gt;
-      &lt;/div&gt;
-
-      &lt;button type="button" class="btn" id="calcBtn"&gt;CALCULAR Y ACTUALIZAR 3D&lt;/button&gt;
-
-      &lt;div class="results" id="results"&gt;&lt;/div&gt;
-    &lt;/section&gt;
-
-    &lt;section class="card"&gt;
-      &lt;div id="viewer"&gt;
-        &lt;div class="viewer-hint"&gt;Arrastra para rotar · Rueda para zoom&lt;/div&gt;
-      &lt;/div&gt;
-    &lt;/section&gt;
-
-    &lt;section class="phases-card"&gt;
-      &lt;h3&gt;Identificación de Fases Eléctricas&lt;/h3&gt;
-      &lt;div class="phases-grid"&gt;
-        &lt;div class="phase-pill"&gt;
-          &lt;span class="dot" style="background:#0F172A; border:1px solid #94a3b8;"&gt;&lt;/span&gt;
-          &lt;span&gt;Bajo Voltaje 120/208V: Negro / Rojo / Azul&lt;/span&gt;
-        &lt;/div&gt;
-        &lt;div class="phase-pill"&gt;
-          &lt;span class="dot" style="background:#475569;"&gt;&lt;/span&gt;
-          &lt;span&gt;Neutro Bajo Voltaje: Gris / Blanco&lt;/span&gt;
-        &lt;/div&gt;
-        &lt;div class="phase-pill"&gt;
-          &lt;span class="dot" style="background:#D97706;"&gt;&lt;/span&gt;
-          &lt;span&gt;Alto Voltaje 277/480V: Naranja / Café / Amarillo&lt;/span&gt;
-        &lt;/div&gt;
-        &lt;div class="phase-pill"&gt;
-          &lt;span class="dot" style="background:#E2E8F0;"&gt;&lt;/span&gt;
-          &lt;span&gt;Neutro Alto Voltaje: Blanco con raya naranja&lt;/span&gt;
-        &lt;/div&gt;
-      &lt;/div&gt;
-    &lt;/section&gt;
-  &lt;/main&gt;
-
-  &lt;footer class="footer"&gt;
-    App creada por JM
-  &lt;/footer&gt;
-
-  &lt;script type="module"&gt;
-    import * as THREE from 'https://unpkg.com/three@0.165.0/build/three.module.js';
-    import { OrbitControls } from 'https://unpkg.com/three@0.165.0/examples/jsm/controls/OrbitControls.js';
-
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () =&gt; {
-        navigator.serviceWorker.register('./sw.js').catch(() =&gt; {});
-      });
-    }
-
-    const themeSelect = document.getElementById('themeSelect');
-    themeSelect.addEventListener('change', (e) =&gt; {
-      if (e.target.value === 'dark') document.documentElement.removeAttribute('data-theme');
-      else document.documentElement.setAttribute('data-theme', e.target.value);
-    });
-
-    const stubDedIn = { '0.5': 5, '0.75': 6, '1': 8, '1.25': 11 };
-    const shrinkPerIn = { '10': 0.0625, '22.5': 0.1875, '30': 0.25, '45': 0.375, '60': 0.5 };
-
-    let mode = 'offset';
-    const tabs = document.querySelectorAll('.tab');
-    const lblA = document.getElementById('lblA');
-    const lblB = document.getElementById('lblB');
-    const valA = document.getElementById('valA');
-    const valB = document.getElementById('valB');
-    const unitEl = document.getElementById('unit');
-    const tradeEl = document.getElementById('trade');
-    const angleEl = document.getElementById('angle');
-    const resultsEl = document.getElementById('results');
-
-    const container = document.getElementById('viewer');
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x070c16);
-
-    const camera = new THREE.PerspectiveCamera(45, (container.clientWidth || 320) / (container.clientHeight || 440), 0.1, 500);
-    camera.position.set(30, 25, 45);
-
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
-    renderer.setSize(container.clientWidth || 320, container.clientHeight || 440);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    container.appendChild(renderer.domElement);
-
-    const controls = new OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = true;
-
-    scene.add(new THREE.AmbientLight(0xffffff, 0.8));
-    const dirLight = new THREE.DirectionalLight(0xffffff, 1.2);
-    dirLight.position.set(20, 50, 20);
-    scene.add(dirLight);
-
-    const floorGeo = new THREE.PlaneGeometry(100, 100);
-    const floorMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.9, metalness: 0.1 });
-    const floor = new THREE.Mesh(floorGeo, floorMat);
-    floor.rotation.x = -Math.PI / 2;
-    floor.position.y = -5;
-    scene.add(floor);
-
-    const wallGeo = new THREE.PlaneGeometry(100, 50);
-    const wallMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.9, metalness: 0.05 });
-    const wall = new THREE.Mesh(wallGeo, wallMat);
-    wall.position.set(0, 20, -15);
-    scene.add(wall);
-
-    const ruleGeo = new THREE.BoxGeometry(60, 0.3, 0.8);
-    const ruleMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.5 });
-    const rule = new THREE.Mesh(ruleGeo, ruleMat);
-    rule.position.set(0, -4.5, 0);
-    scene.add(rule);
-
-    let conduitMesh = null;
-    const pipeMat = new THREE.MeshStandardMaterial({
-      color: 0x94a3b8,
-      metalness: 0.8,
-      roughness: 0.2
-    });
-
-    const markMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
-
-    function toCm(v) { return unitEl.value === 'in' ? v * 2.54 : v; }
-    function fromCm(v) { return unitEl.value === 'in' ? v / 2.54 : v; }
-    function fmt(cmVal) {
-      const u = unitEl.value;
-      return `${fromCm(cmVal).toFixed(u === 'in' ? 2 : 1)} ${u}`;
-    }
-
-    function setModeUI() {
-      tabs.forEach(t =&gt; t.classList.toggle('active', t.dataset.mode === mode));
-      if (mode === 'offset') {
-        lblA.textContent = 'Altura / Offset';
-        lblB.textContent = 'Tramo recto previo';
-      } else if (mode === 'stub') {
-        lblA.textContent = 'Altura del Stub (90°)';
-        lblB.textContent = 'Tramo base';
-      } else if (mode === 'back') {
-        lblA.textContent = 'Altura Back-to-Back';
-        lblB.textContent = 'Ganancia / Margen';
-      } else if (mode === 'saddle3') {
-        lblA.textContent = 'Altura Obstáculo';
-        lblB.textContent = 'Ancho Obstáculo';
+      if (total > 360) {
+        badge.className = 'font-mono px-2 py-0.5 rounded-md bg-red-500/20 text-red-600 dark:text-red-300 border border-red-500/40';
+        bar.className = 'h-full bg-red-500 transition-all duration-300 rounded-full';
+        alertBox.classList.remove('hidden');
+      } else if (total >= 270) {
+        badge.className = 'font-mono px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-600 dark:text-amber-300 border border-amber-500/40';
+        bar.className = 'h-full bg-amber-500 transition-all duration-300 rounded-full';
+        alertBox.classList.add('hidden');
       } else {
-        lblA.textContent = 'Altura Obstáculo';
-        lblB.textContent = 'Ancho Obstáculo';
+        badge.className = 'font-mono px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30';
+        bar.className = 'h-full bg-emerald-500 transition-all duration-300 rounded-full';
+        alertBox.classList.add('hidden');
       }
+
+      list.innerHTML = state.bendHistory.map((b, i) => `
+        <span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-[11px]">
+          #${i + 1} ${b.type}: <strong>${b.deg}°</strong>
+        </span>
+      `).join('');
     }
 
-    function rebuildConduit(points) {
-      if (conduitMesh) {
-        scene.remove(conduitMesh);
-        conduitMesh.geometry.dispose();
-      }
-      const curve = new THREE.CatmullRomCurve3(points, false, 'catmullrom', 0.15);
-      const radius = 0.6 + parseFloat(tradeEl.value) * 0.4;
-      const geo = new THREE.TubeGeometry(curve, 100, radius, 16, false);
-      conduitMesh = new THREE.Mesh(geo, pipeMat);
-      scene.add(conduitMesh);
+    function resultCard(title, valueText, subText, copyValue) {
+      const safeCopy = String(copyValue ?? valueText).replace(/'/g, "\\'");
+      return `
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm flex flex-col justify-between gap-2">
+          <div class="flex items-start justify-between gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">${title}</span>
+            <button type="button" onclick="copyText('${safeCopy}')" class="px-2 py-1 text-[11px] font-semibold rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-amber-500 hover:text-slate-950 transition shrink-0">
+              Copiar
+            </button>
+          </div>
+          <div class="font-mono text-lg sm:text-xl font-bold text-slate-900 dark:text-white">${valueText}</div>
+          <div class="text-xs text-slate-500 dark:text-slate-400">${subText}</div>
+        </div>
+      `;
+    }
 
-      points.forEach(p =&gt; {
-        const mGeo = new THREE.SphereGeometry(radius * 1.1, 8, 8);
-        const marker = new THREE.Mesh(mGeo, markMat);
-        marker.position.copy(p);
-        conduitMesh.add(marker);
+    function renderCalculator() {
+      const grid = document.getElementById('resultsGrid');
+      const svg = document.getElementById('bendDiagram');
+      const titleEl = document.getElementById('inputPanelTitle');
+      const formulaBadge = document.getElementById('inputFormulaBadge');
+      const subEl = document.getElementById('diagramSubtitle');
+
+      document.querySelectorAll('.unit-label').forEach(el => {
+        el.textContent = state.unit === 'cm' ? 'cm' : 'in';
       });
+
+      if (state.tab === 'offset') {
+        titleEl.textContent = 'Parámetros de Offset';
+        formulaBadge.textContent = 'h / sin(θ)';
+        subEl.textContent = `Offset ${state.offsetAngle}° (acumula ${state.offsetAngle * 2}°)`;
+
+        const h = Math.max(0.01, toInches(document.getElementById('offsetHeight').value));
+        const ref = Math.max(0, toInches(document.getElementById('offsetRefLength').value));
+        const rad = degToRad(state.offsetAngle);
+        const mult = 1 / Math.sin(rad);
+        const dist = h * mult;
+        const shrink = h * (1 / Math.tan(rad)) - h * Math.tan(rad / 2);
+        const backToBack = ref + shrink;
+
+        grid.innerHTML = [
+          resultCard('Distancia entre marcas', formatLength(dist), `h × multiplicador (${mult.toFixed(2)})`, formatLength(dist)),
+          resultCard('Multiplicador', `${mult.toFixed(2)}×`, `1 / sin(${state.offsetAngle}°)`, `${mult.toFixed(2)}x`),
+          resultCard('Shrink / Encogimiento', formatLength(shrink), `h·cot(θ) − h·tan(θ/2)`, formatLength(shrink)),
+          resultCard('Retroceso (Back-to-Back)', formatLength(backToBack), `Referencia + Shrink`, formatLength(backToBack))
+        ].join('');
+
+        svg.innerHTML = `
+          <line x1="40" y1="145" x2="220" y2="145" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>
+          <line x1="220" y1="145" x2="360" y2="55" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>
+          <line x1="360" y1="55" x2="590" y2="55" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>
+          <line x1="220" y1="145" x2="430" y2="145" stroke="#64748b" stroke-width="1.5" stroke-dasharray="5 4"/>
+          <line x1="360" y1="55" x2="360" y2="145" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <circle cx="220" cy="145" r="5" fill="#ef4444"/>
+          <circle cx="360" cy="55" r="5" fill="#ef4444"/>
+          <text x="220" y="172" text-anchor="middle" fill="#94a3b8" font-size="12" font-family="JetBrains Mono">Marca 1</text>
+          <text x="360" y="38" text-anchor="middle" fill="#94a3b8" font-size="12" font-family="JetBrains Mono">Marca 2</text>
+          <text x="372" y="105" fill="#38bdf8" font-size="12" font-family="JetBrains Mono">h=${formatLength(h)}</text>
+          <text x="295" y="132" text-anchor="middle" fill="#fbbf24" font-size="12" font-family="JetBrains Mono">Dist=${formatLength(dist)}</text>
+        `;
+      } else if (state.tab === 'stub') {
+        titleEl.textContent = 'Parámetros de Stub-up 90°';
+        formulaBadge.textContent = 'Altura − Deducción';
+        const sizeKey = document.getElementById('stubTradeSize').value;
+        const spec = EMT_SPECS[sizeKey] || EMT_SPECS['3/4'];
+        const stubH = Math.max(0.1, toInches(document.getElementById('stubHeight').value));
+        const allowance = Math.max(0, toInches(document.getElementById('stubCutAllowance').value));
+        const bendMark = stubH - spec.deductionIn;
+        const totalCut = stubH + allowance;
+
+        subEl.textContent = `Stub 90° · EMT ${spec.label}`;
+        grid.innerHTML = [
+          resultCard('Marca de Doblez (Flecha)', formatLength(bendMark), `Altura (${formatLength(stubH)}) − Deducción`, formatLength(bendMark)),
+          resultCard('Deducción (Take-up)', formatLength(spec.deductionIn), `EMT ${spec.label} estándar`, formatLength(spec.deductionIn)),
+          resultCard('Ganancia Aprox. (Gain)', formatLength(spec.gainIn), `Ahorro geométrico en 90°`, formatLength(spec.gainIn)),
+          resultCard('Largo de Corte Ref.', formatLength(totalCut), `Subida + tramo adicional`, formatLength(totalCut))
+        ].join('');
+
+        svg.innerHTML = `
+          <line x1="80" y1="155" x2="360" y2="155" stroke="#f59e0b" stroke-width="6" stroke-linecap="round"/>
+          <path d="M 360 155 Q 430 155 430 85 L 430 28" fill="none" stroke="#f59e0b" stroke-width="6" stroke-linecap="round"/>
+          <line x1="310" y1="135" x2="310" y2="175" stroke="#ef4444" stroke-width="2"/>
+          <line x1="450" y1="28" x2="540" y2="28" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <line x1="450" y1="155" x2="540" y2="155" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <text x="310" y="125" text-anchor="middle" fill="#ef4444" font-size="12" font-family="JetBrains Mono">Marca: ${formatLength(bendMark)}</text>
+          <text x="548" y="96" fill="#38bdf8" font-size="12" font-family="JetBrains Mono">Stub: ${formatLength(stubH)}</text>
+        `;
+      } else if (state.tab === 'kick') {
+        titleEl.textContent = 'Parámetros de Kick 90°';
+        formulaBadge.textContent = 'h × (1 / sin θ)';
+        const h = Math.max(0.1, toInches(document.getElementById('kickHeight').value));
+        const rad = degToRad(state.kickAngle);
+        const mult = 1 / Math.sin(rad);
+        const distFromBack = h * mult;
+        const horizRun = h / Math.tan(rad);
+        const shrink = horizRun - h * Math.tan(rad / 2);
+        const dirLabels = { up: '↑ Arriba', down: '↓ Abajo', right: '→ Derecha', left: '← Izquierda' };
+
+        subEl.textContent = `Kick ${state.kickAngle}° (${dirLabels[state.kickDir]}) + 90° · acumula ${90 + state.kickAngle}°`;
+        grid.innerHTML = [
+          resultCard('Marca del Kick (desde espalda del 90°)', formatLength(distFromBack), `h × multiplicador (${mult.toFixed(2)})`, formatLength(distFromBack)),
+          resultCard('Multiplicador', `${mult.toFixed(2)}×`, `1 / sin(${state.kickAngle}°)`, `${mult.toFixed(2)}x`),
+          resultCard('Avance Horizontal (Run)', formatLength(horizRun), `h / tan(${state.kickAngle}°)`, formatLength(horizRun)),
+          resultCard('Shrink / Encogimiento Aprox.', formatLength(shrink), `Ajuste total del tramo`, formatLength(shrink))
+        ].join('');
+
+        svg.innerHTML = `
+          <line x1="70" y1="150" x2="290" y2="150" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>
+          <line x1="290" y1="150" x2="470" y2="62" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>
+          <path d="M 470 62 Q 520 38 520 12" fill="none" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>
+          <line x1="290" y1="150" x2="540" y2="150" stroke="#64748b" stroke-width="1.5" stroke-dasharray="5 4"/>
+          <line x1="520" y1="12" x2="520" y2="150" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <circle cx="290" cy="150" r="5" fill="#ef4444"/>
+          <text x="290" y="174" text-anchor="middle" fill="#ef4444" font-size="11" font-family="JetBrains Mono">Marca Kick (${state.kickAngle}°)</text>
+          <text x="395" y="135" text-anchor="middle" fill="#fbbf24" font-size="11" font-family="JetBrains Mono">Desde 90°: ${formatLength(distFromBack)}</text>
+          <text x="530" y="88" fill="#38bdf8" font-size="11" font-family="JetBrains Mono">h=${formatLength(h)}</text>
+          <text x="480" y="34" text-anchor="end" fill="#94a3b8" font-size="11" font-family="JetBrains Mono">Codo 90°</text>
+        `;
+      } else if (state.tab === 'saddle3') {
+        titleEl.textContent = 'Parámetros de Saddle de 3 Puntos';
+        formulaBadge.textContent = 'Centro θ · Lados θ/2';
+        const h = Math.max(0.1, toInches(document.getElementById('saddle3Height').value));
+        const startMark = Math.max(0, toInches(document.getElementById('saddle3StartMark').value));
+        const centerDeg = state.saddle3Angle;
+        const sideDeg = centerDeg / 2;
+        const multSide = 1 / Math.sin(degToRad(sideDeg));
+        const sideDist = h * multSide;
+        const shrinkApprox = h * 0.25;
+        const markLeft = Math.max(0, startMark - sideDist);
+        const markRight = startMark + sideDist;
+
+        subEl.textContent = `Saddle 3 Pts · Centro ${centerDeg}° / Lados ${sideDeg}°`;
+        grid.innerHTML = [
+          resultCard('Marca Centro (Flecha)', formatLength(startMark), `Doble central a ${centerDeg}°`, formatLength(startMark)),
+          resultCard('Marcas Exteriores', `${formatLength(markLeft)} / ${formatLength(markRight)}`, `±${formatLength(sideDist)} del centro`, `${formatLength(markLeft)} / ${formatLength(markRight)}`),
+          resultCard('Distancia Centro-Lado', formatLength(sideDist), `h × (1 / sin ${sideDeg}°)`, formatLength(sideDist)),
+          resultCard('Shrink Aprox.', formatLength(shrinkApprox), `Estimación de campo (≈0.25·h)`, formatLength(shrinkApprox))
+        ].join('');
+
+        svg.innerHTML = `
+          <line x1="40" y1="150" x2="210" y2="150" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>
+          <line x1="210" y1="150" x2="320" y2="52" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>
+          <line x1="320" y1="52" x2="430" y2="150" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>
+          <line x1="430" y1="150" x2="600" y2="150" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="210" cy="150" r="5" fill="#ef4444"/>
+          <circle cx="320" cy="52" r="5" fill="#38bdf8"/>
+          <circle cx="430" cy="150" r="5" fill="#ef4444"/>
+          <text x="210" y="174" text-anchor="middle" fill="#94a3b8" font-size="11" font-family="JetBrains Mono">Ext. Izq (${sideDeg}°)</text>
+          <text x="320" y="34" text-anchor="middle" fill="#38bdf8" font-size="12" font-family="JetBrains Mono">Centro (${centerDeg}°)</text>
+          <text x="430" y="174" text-anchor="middle" fill="#94a3b8" font-size="11" font-family="JetBrains Mono">Ext. Der (${sideDeg}°)</text>
+        `;
+      } else if (state.tab === 'saddle4') {
+        titleEl.textContent = 'Parámetros de Saddle de 4 Puntos';
+        formulaBadge.textContent = '2× Offset opuestos';
+        const h = Math.max(0.1, toInches(document.getElementById('saddle4Height').value));
+        const w = Math.max(0.1, toInches(document.getElementById('saddle4Width').value));
+        const startMark = Math.max(0, toInches(document.getElementById('saddle4StartMark').value));
+        const rad = degToRad(state.saddle4Angle);
+        const mult = 1 / Math.sin(rad);
+        const legDist = h * mult;
+        const shrinkTotal = 2 * (h * (1 / Math.tan(rad)) - h * Math.tan(rad / 2));
+
+        const m1 = startMark;
+        const m2 = m1 + legDist;
+        const m3 = m2 + w;
+        const m4 = m3 + legDist;
+
+        subEl.textContent = `Saddle 4 Pts · ${state.saddle4Angle}° (acumula ${state.saddle4Angle * 4}°)`;
+        grid.innerHTML = [
+          resultCard('Distancia entre Marcas', formatLength(legDist), `1-2 y 3-4 · mult ${mult.toFixed(2)}×`, formatLength(legDist)),
+          resultCard('Secuencia de Marcas', `${formatLength(m1)} → ${formatLength(m4)}`, `M2: ${formatLength(m2)} · M3: ${formatLength(m3)}`, `${formatLength(m1)}, ${formatLength(m2)}, ${formatLength(m3)}, ${formatLength(m4)}`),
+          resultCard('Ancho Superior (2-3)', formatLength(w), `Libre sobre el obstáculo`, formatLength(w)),
+          resultCard('Shrink Total Aprox.', formatLength(shrinkTotal), `2 × shrink de offset`, formatLength(shrinkTotal))
+        ].join('');
+
+        svg.innerHTML = `
+          <line x1="40" y1="150" x2="155" y2="150" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>
+          <line x1="155" y1="150" x2="245" y2="55" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>
+          <line x1="245" y1="55" x2="395" y2="55" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>
+          <line x1="395" y1="55" x2="485" y2="150" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>
+          <line x1="485" y1="150" x2="600" y2="150" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="155" cy="150" r="5" fill="#ef4444"/>
+          <circle cx="245" cy="55" r="5" fill="#38bdf8"/>
+          <circle cx="395" cy="55" r="5" fill="#38bdf8"/>
+          <circle cx="485" cy="150" r="5" fill="#ef4444"/>
+          <text x="155" y="174" text-anchor="middle" fill="#94a3b8" font-size="11" font-family="JetBrains Mono">M1</text>
+          <text x="245" y="36" text-anchor="middle" fill="#38bdf8" font-size="11" font-family="JetBrains Mono">M2</text>
+          <text x="395" y="36" text-anchor="middle" fill="#38bdf8" font-size="11" font-family="JetBrains Mono">M3</text>
+          <text x="485" y="174" text-anchor="middle" fill="#94a3b8" font-size="11" font-family="JetBrains Mono">M4</text>
+        `;
+      } else {
+        titleEl.textContent = 'Guía de Tablas EMT';
+        formulaBadge.textContent = 'NEC / ANSI C80.3';
+        subEl.textContent = 'Valores de referencia rápida';
+        svg.innerHTML = `<text x="320" y="102" text-anchor="middle" fill="#94a3b8" font-size="14" font-family="Inter">Consulta la tabla completa de deducciones y multiplicadores abajo.</text>`;
+        grid.innerHTML = [
+          resultCard('Regla NEC 360°', 'Máx. 360°', 'Entre cajas, accesorios o juntas', '360°'),
+          resultCard('Soportes EMT', 'Cada 3 m (10 ft)', 'Y a 0.9 m (3 ft) de cada caja', '10 ft / 3 m')
+        ].join('');
+      }
+
+      renderNecBar();
+      update3DScene();
     }
 
-    function calculate() {
-      const angleDeg = parseFloat(angleEl.value);
-      const rad = angleDeg * Math.PI / 180;
-      const mult = 1 / Math.sin(rad);
-      const aCm = Math.max(1, toCm(parseFloat(valA.value) || 0));
-      const bCm = Math.max(0, toCm(parseFloat(valB.value) || 0));
-      const trade = tradeEl.value;
-      const dedCm = (stubDedIn[trade] || 6) * 2.54;
+    // =========================================================
+    // Motor 3D interactivo con Three.js para tubería EMT y Kick
+    // =========================================================
+    let scene, camera, renderer, pipeGroup;
+    let isDragging = false;
+    let prevPointer = { x: 0, y: 0 };
+    let spherical = { theta: 0.55, phi: 1.15, radius: 34 };
 
-      const rows = [];
+    function init3D() {
+      const container = document.getElementById('threeContainer');
+      if (!container || typeof THREE === 'undefined') return;
+
+      scene = new THREE.Scene();
+
+      const w = container.clientWidth || 600;
+      const h = container.clientHeight || 360;
+      camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 200);
+      updateCameraPosition();
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(w, h);
+      container.appendChild(renderer.domElement);
+
+      const ambient = new THREE.AmbientLight(0xffffff, 0.72);
+      scene.add(ambient);
+
+      const keyLight = new THREE.DirectionalLight(0xffffff, 0.9);
+      keyLight.position.set(18, 28, 22);
+      scene.add(keyLight);
+
+      const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.45);
+      rimLight.position.set(-20, 12, -16);
+      scene.add(rimLight);
+
+      const grid = new THREE.GridHelper(48, 24, 0xf59e0b, 0x475569);
+      grid.position.y = -4;
+      grid.material.opacity = 0.25;
+      grid.material.transparent = true;
+      scene.add(grid);
+
+      pipeGroup = new THREE.Group();
+      scene.add(pipeGroup);
+
+      container.addEventListener('mousedown', (e) => {
+        isDragging = true;
+        prevPointer = { x: e.clientX, y: e.clientY };
+      });
+      window.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        const dx = e.clientX - prevPointer.x;
+        const dy = e.clientY - prevPointer.y;
+        spherical.theta -= dx * 0.009;
+        spherical.phi = Math.max(0.25, Math.min(Math.PI - 0.25, spherical.phi - dy * 0.009));
+        prevPointer = { x: e.clientX, y: e.clientY };
+        updateCameraPosition();
+      });
+      window.addEventListener('mouseup', () => { isDragging = false; });
+
+      container.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        spherical.radius = Math.max(14, Math.min(60, spherical.radius + e.deltaY * 0.025));
+        updateCameraPosition();
+      }, { passive: false });
+
+      container.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 1) {
+          isDragging = true;
+          prevPointer = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        }
+      }, { passive: true });
+      container.addEventListener('touchmove', (e) => {
+        if (!isDragging || e.touches.length !== 1) return;
+        const dx = e.touches[0].clientX - prevPointer.x;
+        const dy = e.touches[0].clientY - prevPointer.y;
+        spherical.theta -= dx * 0.01;
+        spherical.phi = Math.max(0.25, Math.min(Math.PI - 0.25, spherical.phi - dy * 0.01));
+        prevPointer = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        updateCameraPosition();
+      }, { passive: true });
+      container.addEventListener('touchend', () => { isDragging = false; });
+
+      window.addEventListener('resize', () => {
+        if (!container || !renderer || !camera) return;
+        const nw = container.clientWidth;
+        const nh = container.clientHeight;
+        if (nw > 0 && nh > 0) {
+          camera.aspect = nw / nh;
+          camera.updateProjectionMatrix();
+          renderer.setSize(nw, nh);
+        }
+      });
+
+      const animate = () => {
+        requestAnimationFrame(animate);
+        renderer.render(scene, camera);
+      };
+      animate();
+    }
+
+    function updateCameraPosition() {
+      if (!camera) return;
+      camera.position.x = spherical.radius * Math.sin(spherical.phi) * Math.sin(spherical.theta);
+      camera.position.y = spherical.radius * Math.cos(spherical.phi) + 2;
+      camera.position.z = spherical.radius * Math.sin(spherical.phi) * Math.cos(spherical.theta);
+      camera.lookAt(0, 1, 0);
+    }
+
+    function clearPipeGroup() {
+      if (!pipeGroup) return;
+      while (pipeGroup.children.length > 0) {
+        const obj = pipeGroup.children[0];
+        if (obj.geometry) obj.geometry.dispose();
+        if (obj.material) obj.material.dispose();
+        pipeGroup.remove(obj);
+      }
+    }
+
+    function addMarkRing(pos, color = 0xef4444) {
+      const geo = new THREE.SphereGeometry(0.52, 16, 16);
+      const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.3, metalness: 0.2 });
+      const sphere = new THREE.Mesh(geo, mat);
+      sphere.position.copy(pos);
+      pipeGroup.add(sphere);
+    }
+
+    function add3DLabel(text, pos, borderColor = '#f59e0b', textColor = '#ffffff') {
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = 512;
+      canvas.height = 110;
+
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+      ctx.strokeStyle = borderColor;
+      ctx.lineWidth = 5;
+      if (ctx.roundRect) {
+        ctx.beginPath();
+        ctx.roundRect(10, 10, 492, 90, 18);
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        ctx.fillRect(10, 10, 492, 90);
+        ctx.strokeRect(10, 10, 492, 90);
+      }
+
+      ctx.font = 'bold 34px "JetBrains Mono", monospace';
+      ctx.fillStyle = textColor;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, canvas.width / 2, canvas.height / 2);
+
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.needsUpdate = true;
+      const spriteMat = new THREE.SpriteMaterial({ map: texture, transparent: true, depthTest: false });
+      const sprite = new THREE.Sprite(spriteMat);
+      sprite.position.copy(pos);
+      sprite.scale.set(7.2, 1.55, 1);
+      pipeGroup.add(sprite);
+    }
+
+    function addTapeMeasure(start, end, color = 0xfbbf24) {
+      const dir = new THREE.Vector3().subVectors(end, start);
+      const length = dir.length();
+      const mid = new THREE.Vector3().addVectors(start, end).multiplyScalar(0.5);
+
+      const cylGeo = new THREE.CylinderGeometry(0.18, 0.18, length, 12);
+      const cylMat = new THREE.MeshStandardMaterial({
+        color,
+        emissive: color,
+        emissiveIntensity: 0.35,
+        roughness: 0.3,
+        metalness: 0.2
+      });
+      const tapeMesh = new THREE.Mesh(cylGeo, cylMat);
+      tapeMesh.position.copy(mid);
+      tapeMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+      pipeGroup.add(tapeMesh);
+
+      const tickGeo = new THREE.SphereGeometry(0.4, 16, 16);
+      const tickMat = new THREE.MeshBasicMaterial({ color });
+      const t1 = new THREE.Mesh(tickGeo, tickMat);
+      t1.position.copy(start);
+      const t2 = new THREE.Mesh(tickGeo, tickMat);
+      t2.position.copy(end);
+      pipeGroup.add(t1);
+      pipeGroup.add(t2);
+    }
+
+    function addReferenceWall(width, height, pos, rotY = 0) {
+      const wallGeo = new THREE.BoxGeometry(width, height, 0.35);
+      const wallMat = new THREE.MeshStandardMaterial({
+        color: 0x334155,
+        transparent: true,
+        opacity: 0.42,
+        roughness: 0.9,
+        metalness: 0.05
+      });
+      const wall = new THREE.Mesh(wallGeo, wallMat);
+      wall.position.copy(pos);
+      wall.rotation.y = rotY;
+      pipeGroup.add(wall);
+
+      const edges = new THREE.EdgesGeometry(wallGeo);
+      const lineMat = new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.7 });
+      const wireframe = new THREE.LineSegments(edges, lineMat);
+      wireframe.position.copy(pos);
+      wireframe.rotation.y = rotY;
+      pipeGroup.add(wireframe);
+    }
+
+    function update3DScene() {
+      if (!pipeGroup || typeof THREE === 'undefined') return;
+      clearPipeGroup();
+
+      const hud = document.getElementById('threeHud');
       let pts = [];
+      let marks = [];
+      let labels = [];
+      const scale = 0.5;
 
-      if (mode === 'offset') {
-        const dist = aCm * mult;
-        const shrink = (aCm / 2.54) * (shrinkPerIn[angleEl.value] || 0.25) * 2.54;
-        rows.push(['Multiplicador', mult.toFixed(2)]);
-        rows.push(['Distancia entre marcas', fmt(dist)]);
-        rows.push(['Encogimiento (shrink)', fmt(shrink)]);
+      if (state.tab === 'offset') {
+        const h = Math.max(0.5, toInches(document.getElementById('offsetHeight').value));
+        const rad = degToRad(state.offsetAngle);
+        const dist = h / Math.sin(rad);
+        const run = Math.max(2, h / Math.tan(rad));
+        const sh = Math.min(10, h * scale);
+        const sr = Math.min(14, run * scale);
         pts = [
-          new THREE.Vector3(-25, 0, 0),
-          new THREE.Vector3(-10, 0, 0),
-          new THREE.Vector3(0, aCm, 0),
-          new THREE.Vector3(15, aCm, 0)
+          new THREE.Vector3(-12, -2, 0),
+          new THREE.Vector3(-sr / 2, -2, 0),
+          new THREE.Vector3(sr / 2, -2 + sh, 0),
+          new THREE.Vector3(12, -2 + sh, 0)
         ];
-      } else if (mode === 'stub') {
-        const mark = Math.max(0, aCm - dedCm);
-        rows.push(['Deducción 90°', fmt(dedCm)]);
-        rows.push(['Marca en tubo', fmt(mark)]);
+        marks = [pts[1], pts[2]];
+        labels = [
+          { text: `M1 (${state.offsetAngle}°)`, pos: new THREE.Vector3(-sr / 2, -4.6, 0), color: '#ef4444' },
+          { text: `M2 (${state.offsetAngle}°)`, pos: new THREE.Vector3(sr / 2, -2 + sh + 2.6, 0), color: '#ef4444' },
+          { text: `Dist: ${formatLength(dist)}`, pos: new THREE.Vector3(0, -2 + sh / 2 + 2.4, 1.5), color: '#f59e0b' },
+          { text: `h = ${formatLength(h)}`, pos: new THREE.Vector3(sr / 2 + 5.2, -2 + sh / 2, 0), color: '#38bdf8' }
+        ];
+        if (hud) hud.textContent = `Offset ${state.offsetAngle}° · h=${formatLength(h)}`;
+      } else if (state.tab === 'stub') {
+        const h = Math.max(2, toInches(document.getElementById('stubHeight').value));
+        const sizeKey = document.getElementById('stubTradeSize').value;
+        const spec = EMT_SPECS[sizeKey] || EMT_SPECS['3/4'];
+        const mark = h - spec.deductionIn;
+        const sh = Math.min(14, h * scale);
         pts = [
-          new THREE.Vector3(-20, 0, 0),
-          new THREE.Vector3(0, 0, 0),
-          new THREE.Vector3(0, aCm, 0)
+          new THREE.Vector3(-12, -2, 0),
+          new THREE.Vector3(3, -2, 0),
+          new THREE.Vector3(5.5, -1, 0),
+          new THREE.Vector3(6.5, 1.5, 0),
+          new THREE.Vector3(6.5, -2 + sh, 0)
         ];
-      } else if (mode === 'back') {
-        const gain = dedCm * 0.5;
-        const mark = Math.max(0, aCm - gain);
-        rows.push(['Ganancia estimada', fmt(gain)]);
-        rows.push(['Marca principal', fmt(mark)]);
+        marks = [new THREE.Vector3(1.5, -2, 0)];
+        labels = [
+          { text: `Marca: ${formatLength(mark)}`, pos: new THREE.Vector3(-1.5, -4.8, 0), color: '#ef4444' },
+          { text: `Stub: ${formatLength(h)}`, pos: new THREE.Vector3(10.8, -2 + sh / 2, 0), color: '#38bdf8' }
+        ];
+        if (hud) hud.textContent = `Stub-up 90° · ${formatLength(h)}`;
+      } else if (state.tab === 'kick') {
+        const h = Math.max(0.5, toInches(document.getElementById('kickHeight').value));
+        const rad = degToRad(state.kickAngle);
+        const distFromBack = h / Math.sin(rad);
+        const run = Math.min(14, Math.max(3, (h / Math.tan(rad)) * scale));
+        const sh = Math.min(10, h * scale);
+
+        let dy = 0, dz = 0;
+        let dirName = 'Arriba';
+        if (state.kickDir === 'up') { dy = sh; dz = 0; dirName = 'Arriba'; }
+        else if (state.kickDir === 'down') { dy = -sh; dz = 0; dirName = 'Abajo'; }
+        else if (state.kickDir === 'right') { dy = 0; dz = sh; dirName = 'Derecha'; }
+        else if (state.kickDir === 'left') { dy = 0; dz = -sh; dirName = 'Izquierda'; }
+
         pts = [
-          new THREE.Vector3(-20, aCm, 0),
-          new THREE.Vector3(0, aCm, 0),
-          new THREE.Vector3(0, 0, 0),
-          new THREE.Vector3(20, 0, 0)
+          new THREE.Vector3(-14, -1, 0),
+          new THREE.Vector3(-4, -1, 0),
+          new THREE.Vector3(-4 + run, -1 + dy, dz),
+          new THREE.Vector3(-4 + run + 2.2, -1 + dy + 0.8, dz),
+          new THREE.Vector3(-4 + run + 3.0, -1 + dy + 3.2, dz),
+          new THREE.Vector3(-4 + run + 3.0, -1 + dy + 7.5, dz)
         ];
-      } else if (mode === 'saddle3') {
-        const centerDist = aCm * mult;
-        const outerDist = centerDist * 2;
-        rows.push(['Marca central', fmt(centerDist)]);
-        rows.push(['Marcas laterales', fmt(outerDist)]);
+        marks = [pts[1], pts[2]];
+
+        const wallX = -4 + run + 3.6;
+        const wallY = -1 + dy + 4.0;
+        addReferenceWall(14, 15, new THREE.Vector3(wallX, wallY, dz), Math.PI / 2);
+
+        // Línea tipo metro RECTA (horizontal) desde la pared hasta la marca del kick
+        const wallMeasurePoint = new THREE.Vector3(wallX, -1, 0);
+        const kickMarkPos = new THREE.Vector3(-4, -1, 0);
+        addTapeMeasure(kickMarkPos, wallMeasurePoint, 0xfbbf24);
+
+        labels = [
+          { text: `Marca Kick (${state.kickAngle}°)`, pos: new THREE.Vector3(-4.5, -4.0, 0), color: '#ef4444' },
+          { text: `Metro: ${formatLength(distFromBack)}`, pos: new THREE.Vector3((-4 + wallX) / 2, -2.8, 0.5), color: '#f59e0b' },
+          { text: `Kick h=${formatLength(h)}`, pos: new THREE.Vector3(-4 + run + 4.5, -1 + dy + 1.8, dz), color: '#38bdf8' },
+          { text: `Orilla / Codo 90°`, pos: new THREE.Vector3(-4 + run + 3.0, -1 + dy + 9.2, dz), color: '#94a3b8' }
+        ];
+        if (hud) hud.textContent = `Kick ${state.kickAngle}° ${dirName} + 90° · h=${formatLength(h)}`;
+      } else if (state.tab === 'saddle3') {
+        const h = Math.max(0.5, toInches(document.getElementById('saddle3Height').value));
+        const sh = Math.min(10, h * scale);
+        const sideDeg = state.saddle3Angle / 2;
+        const sideDist = h / Math.sin(degToRad(sideDeg));
+        const sr = Math.min(8, Math.max(3, (h / Math.tan(degToRad(sideDeg))) * scale));
         pts = [
-          new THREE.Vector3(-25, 0, 0),
-          new THREE.Vector3(-10, 0, 0),
-          new THREE.Vector3(0, aCm, 0),
-          new THREE.Vector3(10, 0, 0),
-          new THREE.Vector3(25, 0, 0)
+          new THREE.Vector3(-14, -2, 0),
+          new THREE.Vector3(-sr, -2, 0),
+          new THREE.Vector3(0, -2 + sh, 0),
+          new THREE.Vector3(sr, -2, 0),
+          new THREE.Vector3(14, -2, 0)
         ];
+        marks = [pts[1], pts[2], pts[3]];
+        labels = [
+          { text: `Centro ${state.saddle3Angle}°`, pos: new THREE.Vector3(0, -2 + sh + 2.6, 0), color: '#38bdf8' },
+          { text: `Lado ${sideDeg}°`, pos: new THREE.Vector3(-sr, -4.6, 0), color: '#ef4444' },
+          { text: `±${formatLength(sideDist)}`, pos: new THREE.Vector3(sr, -4.6, 0), color: '#f59e0b' }
+        ];
+        if (hud) hud.textContent = `Saddle 3 Pts · ${state.saddle3Angle}°`;
+      } else if (state.tab === 'saddle4') {
+        const h = Math.max(0.5, toInches(document.getElementById('saddle4Height').value));
+        const w = Math.max(1, toInches(document.getElementById('saddle4Width').value));
+        const sh = Math.min(10, h * scale);
+        const sw = Math.min(10, w * scale);
+        const legDist = h / Math.sin(degToRad(state.saddle4Angle));
+        const sr = Math.min(6, Math.max(2.5, (h / Math.tan(degToRad(state.saddle4Angle))) * scale));
+        pts = [
+          new THREE.Vector3(-15, -2, 0),
+          new THREE.Vector3(-sw / 2 - sr, -2, 0),
+          new THREE.Vector3(-sw / 2, -2 + sh, 0),
+          new THREE.Vector3(sw / 2, -2 + sh, 0),
+          new THREE.Vector3(sw / 2 + sr, -2, 0),
+          new THREE.Vector3(15, -2, 0)
+        ];
+        marks = [pts[1], pts[2], pts[3], pts[4]];
+        labels = [
+          { text: `Ancho: ${formatLength(w)}`, pos: new THREE.Vector3(0, -2 + sh + 2.6, 0), color: '#38bdf8' },
+          { text: `Dist: ${formatLength(legDist)}`, pos: new THREE.Vector3(-sw / 2 - sr / 2, -4.6, 0), color: '#f59e0b' },
+          { text: `h=${formatLength(h)}`, pos: new THREE.Vector3(sw / 2 + sr + 2.5, -2 + sh / 2, 0), color: '#ef4444' }
+        ];
+        if (hud) hud.textContent = `Saddle 4 Pts · ${state.saddle4Angle}°`;
       } else {
-        const offsetDist = aCm * mult;
-        rows.push(['Distancia entre marcas', fmt(offsetDist)]);
-        rows.push(['Espacio central', fmt(bCm)]);
         pts = [
-          new THREE.Vector3(-30, 0, 0),
-          new THREE.Vector3(-15, 0, 0),
-          new THREE.Vector3(-5, aCm, 0),
-          new THREE.Vector3(5, aCm, 0),
-          new THREE.Vector3(15, 0, 0),
-          new THREE.Vector3(30, 0, 0)
+          new THREE.Vector3(-12, -2, 0),
+          new THREE.Vector3(0, -2, 0),
+          new THREE.Vector3(8, 5, 0)
         ];
+        marks = [pts[1]];
+        if (hud) hud.textContent = `Referencia EMT 3D`;
       }
 
-      resultsEl.innerHTML = rows.map(([k, v]) =&gt;
-        `&lt;div class="row"&gt;&lt;span&gt;${k}&lt;/span&gt;&lt;strong&gt;${v}&lt;/strong&gt;&lt;/div&gt;`
-      ).join('');
-      rebuildConduit(pts);
-    }
-
-    tabs.forEach(tab =&gt; {
-      tab.addEventListener('click', () =&gt; {
-        mode = tab.dataset.mode;
-        setModeUI();
-        calculate();
+      const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal', 0.12);
+      const tubeGeo = new THREE.TubeGeometry(curve, 64, 0.42, 16, false);
+      const tubeMat = new THREE.MeshStandardMaterial({
+        color: 0xcbd5e1,
+        metalness: 0.78,
+        roughness: 0.25
       });
-    });
+      const tubeMesh = new THREE.Mesh(tubeGeo, tubeMat);
+      pipeGroup.add(tubeMesh);
 
-    document.getElementById('calcBtn').addEventListener('click', calculate);
-    [unitEl, tradeEl, angleEl].forEach(el =&gt; el.addEventListener('change', calculate));
-    [valA, valB].forEach(el =&gt; el.addEventListener('input', calculate));
-
-    window.addEventListener('resize', () =&gt; {
-      camera.aspect = container.clientWidth / container.clientHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(container.clientWidth, container.clientHeight);
-    });
-
-    setModeUI();
-    calculate();
-
-    function animate() {
-      requestAnimationFrame(animate);
-      controls.update();
-      renderer.render(scene, camera);
+      marks.forEach((m, idx) => addMarkRing(m, idx === 1 && state.tab === 'saddle3' ? 0x38bdf8 : 0xef4444));
+      labels.forEach(l => add3DLabel(l.text, l.pos, l.color));
     }
-    animate();
-  &lt;/script&gt;
-&lt;/body&gt;
-&lt;/html&gt;
+
+    function setViewMode(mode) {
+      state.viewMode = mode;
+      const threeC = document.getElementById('threeContainer');
+      const svgC = document.getElementById('svgContainer');
+      const btn3d = document.getElementById('view3DBtn');
+      const btn2d = document.getElementById('view2DBtn');
+
+      if (mode === '3d') {
+        threeC.classList.remove('hidden');
+        svgC.classList.add('hidden');
+        btn3d.className = 'px-2.5 py-1 text-[11px] font-bold rounded-lg bg-amber-500 text-slate-950 transition';
+        btn2d.className = 'px-2.5 py-1 text-[11px] font-bold rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition';
+      } else {
+        threeC.classList.add('hidden');
+        svgC.classList.remove('hidden');
+        btn2d.className = 'px-2.5 py-1 text-[11px] font-bold rounded-lg bg-amber-500 text-slate-950 transition';
+        btn3d.className = 'px-2.5 py-1 text-[11px] font-bold rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition';
+      }
+    }
+
+    function renderEmtReferenceTable() {
+      const tbody = document.getElementById('emtTableBody');
+      tbody.innerHTML = Object.values(EMT_SPECS).map(s => `
+        <tr>
+          <td class="py-1.5 pr-3 font-bold text-amber-600 dark:text-amber-400">${s.label}</td>
+          <td class="py-1.5 px-3">${formatLength(s.deductionIn)}</td>
+          <td class="py-1.5 px-3">${formatLength(s.gainIn)}</td>
+          <td class="py-1.5 pl-3">${formatLength(s.radiusIn)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function syncAngleButtons(selector, activeVal) {
+      document.querySelectorAll(selector).forEach(btn => {
+        const isActive = Number(btn.dataset.angle) === Number(activeVal);
+        btn.className = btn.className.replace(/bg-amber-500 text-slate-950 border-amber-500|bg-slate-50 dark:bg-slate-950 border-slate-300 dark:border-slate-700/g, '').trim();
+        if (isActive) {
+          btn.classList.add('bg-amber-500', 'text-slate-950', 'border-amber-500');
+        } else {
+          btn.classList.add('bg-slate-50', 'dark:bg-slate-950', 'border-slate-300', 'dark:border-slate-700');
+        }
+      });
+    }
+
+    function syncKickDirButtons() {
+      document.querySelectorAll('.kick-dir-btn').forEach(btn => {
+        const isActive = btn.dataset.dir === state.kickDir;
+        btn.className = btn.className.replace(/bg-amber-500 text-slate-950 border-amber-500|bg-slate-50 dark:bg-slate-950 border-slate-300 dark:border-slate-700/g, '').trim();
+        if (isActive) {
+          btn.classList.add('bg-amber-500', 'text-slate-950', 'border-amber-500');
+        } else {
+          btn.classList.add('bg-slate-50', 'dark:bg-slate-950', 'border-slate-300', 'dark:border-slate-700');
+        }
+      });
+    }
+
+    function setTab(tabName) {
+      state.tab = tabName;
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.className = `tab-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition flex items-center justify-center gap-1.5 ${
+          active
+            ? 'bg-amber-500 text-slate-950 border-amber-500 shadow-sm'
+            : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-amber-500/50'
+        }`;
+      });
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.toggle('hidden', panel.id !== `panel-${tabName}`);
+      });
+      renderCalculator();
+    }
+
+    function setUnit(newUnit) {
+      if (state.unit === newUnit) return;
+      const numericIds = [
+        'offsetHeight', 'offsetRefLength', 'stubHeight', 'stubCutAllowance',
+        'kickHeight', 'saddle3Height', 'saddle3StartMark', 'saddle4Height', 'saddle4Width', 'saddle4StartMark'
+      ];
+      numericIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const cur = parseMeasurement(el.value);
+        if (Number.isFinite(cur)) {
+          const converted = newUnit === 'cm' ? cur * IN_TO_CM : cur / IN_TO_CM;
+          el.value = converted.toFixed(2);
+        }
+      });
+      state.unit = newUnit;
+
+      const inBtn = document.getElementById('unitInBtn');
+      const cmBtn = document.getElementById('unitCmBtn');
+      if (newUnit === 'in') {
+        inBtn.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg transition bg-amber-500 text-slate-950 shadow-sm';
+        cmBtn.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg transition text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
+      } else {
+        cmBtn.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg transition bg-amber-500 text-slate-950 shadow-sm';
+        inBtn.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg transition text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
+      }
+
+      renderEmtReferenceTable();
+      renderCalculator();
+    }
+
+    // Listeners de eventos
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => setTab(btn.dataset.tab)));
+
+    document.querySelectorAll('.angle-btn').forEach(btn => btn.addEventListener('click', () => {
+      state.offsetAngle = Number(btn.dataset.angle);
+      syncAngleButtons('.angle-btn', state.offsetAngle);
+      renderCalculator();
+    }));
+
+    document.querySelectorAll('.kick-angle-btn').forEach(btn => btn.addEventListener('click', () => {
+      state.kickAngle = Number(btn.dataset.angle);
+      syncAngleButtons('.kick-angle-btn', state.kickAngle);
+      renderCalculator();
+    }));
+
+    document.querySelectorAll('.kick-dir-btn').forEach(btn => btn.addEventListener('click', () => {
+      state.kickDir = btn.dataset.dir;
+      syncKickDirButtons();
+      renderCalculator();
+    }));
+
+    document.querySelectorAll('.s3-angle-btn').forEach(btn => btn.addEventListener('click', () => {
+      state.saddle3Angle = Number(btn.dataset.angle);
+      syncAngleButtons('.s3-angle-btn', state.saddle3Angle);
+      renderCalculator();
+    }));
+
+    document.querySelectorAll('.s4-angle-btn').forEach(btn => btn.addEventListener('click', () => {
+      state.saddle4Angle = Number(btn.dataset.angle);
+      syncAngleButtons('.s4-angle-btn', state.saddle4Angle);
+      renderCalculator();
+    }));
+
+    document.getElementById('unitInBtn').addEventListener('click', () => setUnit('in'));
+    document.getElementById('unitCmBtn').addEventListener('click', () => setUnit('cm'));
+
+    document.getElementById('fracToggleBtn').addEventListener('click', () => {
+      state.showFractions = !state.showFractions;
+      document.getElementById('fracStateText').textContent = state.showFractions ? 'ON' : 'OFF';
+      renderEmtReferenceTable();
+      renderCalculator();
+    });
+
+    document.getElementById('themeToggleBtn').addEventListener('click', () => {
+      state.darkMode = !state.darkMode;
+      document.documentElement.classList.toggle('dark', state.darkMode);
+      document.getElementById('themeIcon').textContent = state.darkMode ? '☀️' : '🌙';
+      document.getElementById('themeLabel').textContent = state.darkMode ? 'Claro' : 'Oscuro';
+    });
+
+    document.getElementById('addCurrentBendBtn').addEventListener('click', () => {
+      const deg = getCurrentBendDegrees();
+      if (deg <= 0) return;
+      state.bendHistory.push({ type: state.tab.toUpperCase(), deg });
+      renderNecBar();
+    });
+
+    document.getElementById('undoBendBtn').addEventListener('click', () => {
+      state.bendHistory.pop();
+      renderNecBar();
+    });
+
+    document.getElementById('clearBendsBtn').addEventListener('click', () => {
+      state.bendHistory = [];
+      renderNecBar();
+    });
+
+    document.getElementById('view3DBtn').addEventListener('click', () => setViewMode('3d'));
+    document.getElementById('view2DBtn').addEventListener('click', () => setViewMode('2d'));
+    document.getElementById('resetCamBtn').addEventListener('click', () => {
+      spherical = { theta: 0.55, phi: 1.15, radius: 34 };
+      updateCameraPosition();
+    });
+
+    let is3DExpanded = false;
+    function toggleExpand3D() {
+      const card = document.getElementById('diagramCard');
+      const container = document.getElementById('threeContainer');
+      const text = document.getElementById('expand3DText');
+      const icon = document.getElementById('expand3DIcon');
+
+      is3DExpanded = !is3DExpanded;
+      if (is3DExpanded) {
+        setViewMode('3d');
+        card.classList.add('fixed', 'inset-2', 'sm:inset-4', 'z-50', 'flex', 'flex-col');
+        container.classList.remove('h-80', 'sm:h-96');
+        container.classList.add('flex-1', 'min-h-[65vh]');
+        text.textContent = 'Cerrar';
+        icon.textContent = '✕';
+      } else {
+        card.classList.remove('fixed', 'inset-2', 'sm:inset-4', 'z-50', 'flex', 'flex-col');
+        container.classList.add('h-80', 'sm:h-96');
+        container.classList.remove('flex-1', 'min-h-[65vh]');
+        text.textContent = 'Agrandar';
+        icon.textContent = '⛶';
+      }
+
+      setTimeout(() => {
+        if (container && renderer && camera) {
+          const nw = container.clientWidth;
+          const nh = container.clientHeight;
+          if (nw > 0 && nh > 0) {
+            camera.aspect = nw / nh;
+            camera.updateProjectionMatrix();
+            renderer.setSize(nw, nh);
+          }
+        }
+      }, 60);
+    }
+    document.getElementById('expand3DBtn').addEventListener('click', toggleExpand3D);
+
+    // Actualizar en tiempo real con cualquier cambio en los inputs
+    [
+      'offsetHeight', 'offsetRefLength',
+      'stubHeight', 'stubTradeSize', 'stubCutAllowance',
+      'kickHeight', 'kickTradeSize',
+      'saddle3Height', 'saddle3StartMark',
+      'saddle4Height', 'saddle4Width', 'saddle4StartMark'
+    ].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener('input', renderCalculator);
+        el.addEventListener('change', renderCalculator);
+      }
+    });
+
+    // Inicialización al cargar la ventana
+    window.addEventListener('load', () => {
+      syncAngleButtons('.angle-btn', state.offsetAngle);
+      syncAngleButtons('.kick-angle-btn', state.kickAngle);
+      syncKickDirButtons();
+      syncAngleButtons('.s3-angle-btn', state.saddle3Angle);
+      syncAngleButtons('.s4-angle-btn', state.saddle4Angle);
+      renderEmtReferenceTable();
+      init3D();
+      setTab('offset');
+      setupPWA();
+    });
+
+    // Registro de PWA (Manifest Blob + Service Worker offline + botón Instalar)
+    let deferredInstallPrompt = null;
+
+    function setupPWA() {
+      try {
+        const iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%230f172a'/%3E%3Cpath d='M36 132h54l30-72h36' fill='none' stroke='%23f59e0b' stroke-width='18' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='90' cy='132' r='12' fill='%23ef4444'/%3E%3Ccircle cx='120' cy='60' r='12' fill='%2338bdf8'/%3E%3C/svg%3E";
+        const manifest = {
+          name: 'Calculadora de Dobleces EMT',
+          short_name: 'EMT Calc',
+          description: 'Calculadora EMT NEC 360°, Kick 90°, visor 3D y código de colores de paneles.',
+          start_url: './',
+          scope: './',
+          display: 'standalone',
+          orientation: 'portrait-primary',
+          background_color: '#020617',
+          theme_color: '#f59e0b',
+          icons: [
+            { src: iconSvg, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+            { src: iconSvg, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const manifestUrl = URL.createObjectURL(blob);
+        const manifestLink = document.getElementById('pwaManifestLink');
+        if (manifestLink) manifestLink.href = manifestUrl;
+
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+          const swCode = `
+            const CACHE_NAME = 'emt-calc-v1';
+            self.addEventListener('install', (event) => {
+              event.waitUntil(
+                caches.open(CACHE_NAME).then((cache) => cache.addAll(['./'])).catch(() => {})
+              );
+              self.skipWaiting();
+            });
+            self.addEventListener('activate', (event) => {
+              event.waitUntil(self.clients.claim());
+            });
+            self.addEventListener('fetch', (event) => {
+              if (event.request.method !== 'GET') return;
+              event.respondWith(
+                caches.match(event.request).then((cached) => cached || fetch(event.request).catch(() => cached))
+              );
+            });
+          `;
+          const swBlob = new Blob([swCode], { type: 'application/javascript' });
+          const swUrl = URL.createObjectURL(swBlob);
+          navigator.serviceWorker.register(swUrl).catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById('installPwaBtn');
+      if (btn) btn.classList.remove('hidden');
+    });
+
+    document.getElementById('installPwaBtn')?.addEventListener('click', async () => {
+      if (!deferredInstallPrompt) {
+        showToast('En Chrome Android: Menú ⋮ → Instalar app');
+        return;
+      }
+      deferredInstallPrompt.prompt();
+      const choice = await deferredInstallPrompt.userChoice;
+      if (choice.outcome === 'accepted') {
+        showToast('App instalada en tu dispositivo');
+      }
+      deferredInstallPrompt = null;
+      document.getElementById('installPwaBtn')?.classList.add('hidden');
+    });
+
+    window.addEventListener('appinstalled', () => {
+      document.getElementById('installPwaBtn')?.classList.add('hidden');
+      showToast('EMT Calc lista en pantalla de inicio');
+    });
+  </script>
+</body>
+</html>
+```
